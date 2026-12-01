@@ -751,3 +751,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .consent-shake { animation: none; }
 }
+
+/* /mutuelle-senior — Montserrat everywhere on the page, form included (font only). */
+.lp-mutuelle-senior,
+.lp-mutuelle-senior
+  :is(.font-poppins, .font-manrope, .font-sans, .font-sora, .font-baloo, .font-nunito, h1, h2, h3, p, button, input, select, textarea, a) {
+  font-family: var(--font-inter-tranches), ui-sans-serif, sans-serif;
+}
+
+/* /mutuelle-senior mobile — the page card already frames the form: drop the inner frame. */
+@media (max-width: 1023px) {
+  .lp-mutuelle-senior #formulaire-devis {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
