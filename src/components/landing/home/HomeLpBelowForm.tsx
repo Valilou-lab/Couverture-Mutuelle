@@ -2,7 +2,10 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Check } from "lucide-react";
 import { CTA_CLASS, SeniorPartners } from "@/components/landing/senior/SeniorSections";
-import { HomeFormTrustButtons } from "./HomeFormTrustButtons";
+import {
+  HomeFormTrustButtons,
+  HomeServiceTrustLine,
+} from "./HomeFormTrustButtons";
 import { HomeHowItWorksSchema } from "./HomeHowItWorksSchema";
 
 const GET_BENEFITS = [
@@ -64,6 +67,8 @@ type HomeLpBelowFormProps = {
   howItWorksPastel?: boolean;
   /** From question 2 onward — hide the jumping how-it-works band. */
   showHowItWorks?: boolean;
+  /** `/devis`: « Service gratuit · Sans engagement » instead of Google avis. */
+  serviceTrust?: boolean;
 };
 
 /**
@@ -78,13 +83,14 @@ export function HomeLpBelowForm({
   showPartnerCarousel = true,
   howItWorksPastel = false,
   showHowItWorks = true,
+  serviceTrust = false,
 }: HomeLpBelowFormProps = {}) {
   return (
     <>
       {howItWorksPastel ? (
         <>
           <div className="bg-white px-4 pb-2 pt-4">
-            <HomeFormTrustButtons />
+            {serviceTrust ? <HomeServiceTrustLine /> : <HomeFormTrustButtons />}
           </div>
           {showHowItWorks ? (
             <div className="bg-[#ede9fe] px-4 pb-4 pt-2">
@@ -99,7 +105,7 @@ export function HomeLpBelowForm({
         </>
       ) : (
         <div className="bg-white px-4 pb-4 pt-4">
-          <HomeFormTrustButtons />
+          {serviceTrust ? <HomeServiceTrustLine /> : <HomeFormTrustButtons />}
           {showHowItWorks ? (
             <HomeHowItWorksSchema
               needsText={needsText}

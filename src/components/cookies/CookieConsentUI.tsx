@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useCookieConsent } from "@/context/CookieConsentContext";
 import type { CookieConsentChoice } from "@/lib/cookie-consent";
 
@@ -134,6 +135,13 @@ export function CookieConsentUI() {
     marketing: preferences?.marketing ?? false,
   };
 
+  /**
+   * `/devis` mobile: slim bottom bar so the first question (OUI / NON) stays
+   * visible. Same choices (accepter / refuser / gérer), same weight.
+   */
+  const pathname = usePathname();
+  const compactMobile = pathname === "/devis";
+
   useEffect(() => {
     const root = document.documentElement;
     if (!bannerOpen) {
@@ -145,7 +153,9 @@ export function CookieConsentUI() {
       const desktop = window.matchMedia("(min-width: 1024px)").matches;
       root.style.scrollPaddingBottom = desktop
         ? "9rem"
-        : "max(14rem, 38svh)";
+        : compactMobile
+          ? "8rem"
+          : "max(14rem, 38svh)";
     };
     apply();
 
@@ -155,13 +165,54 @@ export function CookieConsentUI() {
       media.removeEventListener("change", apply);
       root.style.scrollPaddingBottom = "";
     };
-  }, [bannerOpen]);
+  }, [bannerOpen, compactMobile]);
 
   return (
     <>
+      {bannerOpen && compactMobile ? (
+        <div
+          className="fixed inset-x-0 bottom-0 z-[80] rounded-t-xl border-t border-brand/15 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-8px_rgba(59,7,100,0.18)] lg:hidden"
+          role="region"
+          aria-labelledby="cookie-banner-title-compact"
+        >
+          <div className="mx-auto w-full max-w-[640px] px-4 pb-2.5 pt-2.5">
+            <p
+              id="cookie-banner-title-compact"
+              className="text-[0.8rem] leading-snug text-zinc-600"
+            >
+              <strong className="font-semibold text-[#3b0764]">Cookies :</strong>{" "}
+              publicitaires, pour mesurer nos campagnes. Aucun impact sur votre
+              devis.{" "}
+              <button
+                type="button"
+                onClick={openPreferences}
+                className="font-medium text-brand underline underline-offset-2"
+              >
+                Gérer mes cookies
+              </button>
+            </p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={refuseOptional}
+                className="min-h-10 rounded-full border-2 border-brand bg-white px-3 font-sora text-sm font-semibold text-brand"
+              >
+                Tout refuser
+              </button>
+              <button
+                type="button"
+                onClick={acceptAll}
+                className="min-h-10 rounded-full border-2 border-brand bg-brand px-3 font-sora text-sm font-semibold text-white"
+              >
+                Tout accepter
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {bannerOpen ? (
         <div
-          className="fixed inset-x-0 bottom-0 z-[80] max-h-[40svh] overflow-y-auto rounded-t-2xl border-t border-brand/15 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-8px_rgba(59,7,100,0.18)] lg:max-h-[30svh] lg:overflow-visible"
+          className={`${compactMobile ? "hidden lg:block " : ""}fixed inset-x-0 bottom-0 z-[80] max-h-[40svh] overflow-y-auto rounded-t-2xl border-t border-brand/15 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-8px_rgba(59,7,100,0.18)] lg:max-h-[30svh] lg:overflow-visible`}
           role="region"
           aria-labelledby="cookie-banner-title"
           aria-describedby="cookie-banner-desc"

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { trackMetaFormStep } from "@/lib/meta/pixel";
+import type { V2StepId } from "@/components/form/v2/v2Types";
 import { QuoteFormV2 } from "@/components/form/v2/QuoteFormV2";
 import { SeniorFooter } from "@/components/landing/senior/SeniorFooter";
 import { SeniorHeader } from "@/components/landing/senior/SeniorHeader";
@@ -10,7 +12,7 @@ import {
   RacFaq,
 } from "@/components/landing/reste-a-charge/ResteAChargeSections";
 import { HomeHeroTitles } from "@/components/landing/home/HomeHero";
-import { HomeFormTrustButtons } from "@/components/landing/home/HomeFormTrustButtons";
+import { HomeServiceTrustLine } from "@/components/landing/home/HomeFormTrustButtons";
 import { HomeHowItWorksSchema } from "@/components/landing/home/HomeHowItWorksSchema";
 import { HomeLpBelowForm } from "@/components/landing/home/HomeLpBelowForm";
 
@@ -35,6 +37,24 @@ const FAQ = [
   },
 ] as const;
 
+/**
+ * Order of every screen of the shared V2 funnel, used only to number the
+ * Meta « FormStep » event. Read-only mirror: the form itself is not changed.
+ */
+const DEVIS_SCREENS: V2StepId[] = [
+  "currentMutualTariff",
+  "coveredPersons",
+  "professionalStatus",
+  "birthAndPostal",
+  "identity",
+  "email",
+  "phone",
+  "phoneVerify",
+  "searching",
+  "eligiblePartners",
+  "confirmation",
+];
+
 /** Compact so Q1 + Google avis fit above the fold on typical laptop viewports. */
 const DESKTOP_H1 =
   "mx-auto max-w-[26rem] font-extrabold leading-[1.12] tracking-[-0.03em] [font-family:var(--font-inter-tranches),ui-sans-serif,sans-serif] text-[clamp(1.35rem,1.7vw,1.7rem)]";
@@ -51,6 +71,29 @@ export function DevisLanding({
   const [formFocused, setFormFocused] = useState(false);
   const onFocusChange = useCallback((focused: boolean) => {
     setFormFocused(focused);
+  }, []);
+
+  /**
+   * Drop-off measurement: one Meta « FormStep » per screen reached (pixel +
+   * CAPI, consent-gated in trackMetaEvent). step_key = screen id, never an answer.
+   */
+  const seenScreens = useRef(new Set<V2StepId>());
+  const onStepChange = useCallback((step: V2StepId) => {
+    if (seenScreens.current.has(step)) return;
+    seenScreens.current.add(step);
+    const n = DEVIS_SCREENS.indexOf(step) + 1;
+    if (n < 1) return;
+    trackMetaFormStep(n, step);
+    if (typeof window !== "undefined") {
+      const w = window as Window & { dataLayer?: Array<Record<string, unknown>> };
+      if (!Array.isArray(w.dataLayer)) w.dataLayer = [];
+      w.dataLayer.push({
+        event: "Devis_Step_View",
+        step_number: n,
+        step_key: step,
+        page: window.location.pathname,
+      });
+    }
   }, []);
 
   return (
@@ -108,17 +151,23 @@ export function DevisLanding({
                 id="devis"
                 className="mx-auto w-full max-w-[560px] scroll-mt-4 pb-5 pt-4 lg:max-w-none lg:pb-2 lg:pt-1.5"
               >
-                <QuoteFormV2 onFocusChange={onFocusChange} />
+                <QuoteFormV2
+                  onFocusChange={onFocusChange}
+                  onStepChange={onStepChange}
+                />
               </div>
               <div className="hidden pb-2 pt-1 lg:block">
-                <HomeFormTrustButtons />
+                <HomeServiceTrustLine />
               </div>
             </div>
           </section>
 
           {!formFocused ? (
             <div className="mt-auto hidden shrink-0 bg-[#ede9fe] px-4 pb-5 pt-1 lg:block xl:px-8">
-              <HomeHowItWorksSchema headingId="comment-ca-se-passe-schema-desktop" />
+              <HomeHowItWorksSchema
+                headingId="comment-ca-se-passe-schema-desktop"
+                needsText="en 1 minute"
+              />
             </div>
           ) : null}
         </div>
@@ -136,6 +185,8 @@ export function DevisLanding({
           showPartnerCarousel={false}
           howItWorksPastel
           showHowItWorks={!formFocused}
+          serviceTrust
+          needsText="en 1 minute"
         />
         <div className="mx-auto w-full max-w-[640px] px-4 pb-12 min-[700px]:max-w-[1000px]">
           <RacFaq headingId="faq-titre-mobile" items={FAQ} />

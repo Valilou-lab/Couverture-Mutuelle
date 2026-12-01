@@ -146,6 +146,33 @@ export function HomeFormTrustButtons({
   );
 }
 
+/**
+ * `/devis`: plain service reassurance in place of the Google rating while the
+ * fiche has only a handful of reviews. Text only, no claim to verify.
+ */
+export function HomeServiceTrustLine({
+  align = "center",
+}: {
+  align?: "center" | "left";
+} = {}) {
+  const row =
+    align === "left"
+      ? "flex flex-wrap items-center justify-start gap-x-4 gap-y-1"
+      : "mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1";
+  return (
+    <p
+      className={`${row} text-[0.98rem] font-semibold text-[#3b0764] sm:text-[1.05rem]`}
+    >
+      <span>
+        <span className="font-extrabold text-[#22c55e]">✓</span> Service gratuit
+      </span>
+      <span>
+        <span className="font-extrabold text-[#22c55e]">✓</span> Sans engagement
+      </span>
+    </p>
+  );
+}
+
 const GET_BENEFITS = [
   {
     lead: "Le bon tarif",
