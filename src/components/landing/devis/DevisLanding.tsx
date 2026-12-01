@@ -15,8 +15,19 @@ import { HomeHeroTitles } from "@/components/landing/home/HomeHero";
 import { HomeServiceTrustLine } from "@/components/landing/home/HomeFormTrustButtons";
 import { HomeHowItWorksSchema } from "@/components/landing/home/HomeHowItWorksSchema";
 import { HomeLpBelowForm } from "@/components/landing/home/HomeLpBelowForm";
+import { DevisSeniorNeeds } from "./DevisSeniorNeeds";
 
 const FAQ = [
+  {
+    question: "Ma mutuelle augmente avec l’âge, est-ce normal ?",
+    answer:
+      "Oui, la plupart des contrats augmentent avec l’âge. Comparer permet de vérifier si vous payez le bon prix pour vos garanties.",
+  },
+  {
+    question: "Puis-je être mieux remboursé en dentaire, optique et audition ?",
+    answer:
+      "C’est ce que le courtier compare pour vous : il vous montre, poste par poste, ce qui restera à votre charge.",
+  },
   {
     question: "Le comparatif est-il vraiment gratuit ?",
     answer: "Oui, entièrement gratuit et sans engagement.",
@@ -176,6 +187,7 @@ export function DevisLanding({
       </div>
 
       <div className="hidden bg-white px-6 pb-16 lg:block xl:px-10">
+        <DevisSeniorNeeds headingId="seniors-titre-desktop" />
         <RacFaq headingId="faq-titre-desktop" items={FAQ} />
         <RacCta label="DEVIS GRATUIT" />
       </div>
@@ -189,6 +201,7 @@ export function DevisLanding({
           needsText="en 1 minute"
         />
         <div className="mx-auto w-full max-w-[640px] px-4 pb-12 min-[700px]:max-w-[1000px]">
+          <DevisSeniorNeeds headingId="seniors-titre-mobile" />
           <RacFaq headingId="faq-titre-mobile" items={FAQ} />
           <RacCta label="MON DEVIS GRATUIT" />
         </div>

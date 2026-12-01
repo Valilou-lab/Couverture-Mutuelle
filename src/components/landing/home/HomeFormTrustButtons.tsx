@@ -169,6 +169,10 @@ export function HomeServiceTrustLine({
       <span>
         <span className="font-extrabold text-[#22c55e]">✓</span> Sans engagement
       </span>
+      <span>
+        <span className="font-extrabold text-[#22c55e]">✓</span> Courtiers
+        immatriculés à l’ORIAS
+      </span>
     </p>
   );
 }
