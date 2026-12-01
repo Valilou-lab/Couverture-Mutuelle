@@ -752,19 +752,66 @@ body {
   .consent-shake { animation: none; }
 }
 
-/* /mutuelle-senior — Montserrat everywhere on the page, form included (font only). */
+/* /mutuelle-senior — page in Montserrat, card bar in Arial, form in the system stack. */
 .lp-mutuelle-senior,
-.lp-mutuelle-senior
-  :is(.font-poppins, .font-manrope, .font-sans, .font-sora, .font-baloo, .font-nunito, h1, h2, h3, p, button, input, select, textarea, a) {
-  font-family: var(--font-inter-tranches), ui-sans-serif, sans-serif;
+.lp-mutuelle-senior :is(h1, h2, h3, p, a, button, li) {
+  font-family: var(--font-montserrat-ms), ui-sans-serif, sans-serif;
 }
 
-/* /mutuelle-senior mobile — the page card already frames the form: drop the inner frame. */
-@media (max-width: 1023px) {
-  .lp-mutuelle-senior #formulaire-devis {
-    border: none !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
+.lp-mutuelle-senior .leader-card-bar {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.lp-mutuelle-senior #formulaire-devis,
+.lp-mutuelle-senior #formulaire-devis
+  :is(*, .font-poppins, .font-manrope, .font-sans, .font-sora, .font-baloo, .font-nunito) {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+.form-leader .form-v2-no-call-note {
+  display: none;
+}
+
+/* Reused V2 steps (date/CP, e-mail, téléphone, SMS, partenaires) in the leader look. */
+.form-leader h2 {
+  color: #212529 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  font-size: 1.2rem !important;
+  line-height: 1.45 !important;
+}
+
+.form-leader :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: 4px !important;
+  border: 1px solid #ced4da !important;
+  box-shadow: none !important;
+}
+
+.form-leader :is(input, select, textarea):focus {
+  border-color: #a78bfa !important;
+  box-shadow: 0 0 0 0.2rem rgba(124, 58, 237, 0.25) !important;
+}
+
+.form-leader button.bg-brand,
+.form-leader button[class*="bg-[#9b4ff0]"] {
+  border-radius: 6px !important;
+  background: #7c3aed !important;
+  box-shadow: none !important;
+  font-weight: 400 !important;
+  text-transform: none !important;
+}
+
+/* /mutuelle-senior desktop: question across the card, answers on the right half (mascot on the left). */
+@media (min-width: 1024px) {
+  .lp-mutuelle-senior .form-leader .form-step-enter {
+    padding-left: 50%;
+  }
+
+  .lp-mutuelle-senior .form-leader .form-step-enter :is(.leader-title, .leader-subtitle) {
+    margin-left: -100%;
+  }
+
+  .lp-mutuelle-senior .form-leader .form-step-enter .leader-subtitle {
+    margin-bottom: 3rem;
   }
 }

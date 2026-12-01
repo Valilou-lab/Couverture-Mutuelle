@@ -2,14 +2,10 @@ import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import { MutuelleSeniorLanding } from "@/components/landing/mutuelle-senior/MutuelleSeniorLanding";
 
-/*
- * Bound to the variable name the shared V2 form CSS already reads
- * (`.lp-v2-type` desktop rules), so the whole page — form included —
- * renders in Montserrat without touching the form itself.
- */
+/* Page headings and copy in Montserrat; the form uses the system font stack. */
 const montserrat = Montserrat({
   subsets: ["latin"],
-  variable: "--font-inter-tranches",
+  variable: "--font-montserrat-ms",
   display: "swap",
 });
 
@@ -27,7 +23,7 @@ export const metadata: Metadata = {
 export default function MutuelleSeniorPage() {
   return (
     <MutuelleSeniorLanding
-      className={`${montserrat.variable} lp-v2-type lp-devis lp-mutuelle-senior`}
+      className={`${montserrat.variable} lp-mutuelle-senior`}
     />
   );
 }

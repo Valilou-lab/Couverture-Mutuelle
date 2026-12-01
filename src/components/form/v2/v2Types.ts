@@ -45,6 +45,13 @@ export type EligibilityClientResult = {
 };
 
 export type V2StepId =
+  /** `/mutuelle-senior` (leader skin) only. */
+  | "regime"
+  | "needSoins"
+  | "needHospi"
+  | "needOptique"
+  | "needDentaire"
+  | "civility"
   | "careNeeds"
   | "age"
   | "currentMutualTariff"
@@ -64,7 +71,29 @@ export type V2FormVariantOptions = {
   askAgeInsteadOfBirthDate?: boolean;
   /** `/reste-a-charge` — care priorities first (acquire extra `priority_care`). */
   askCareNeedsFirst?: boolean;
+  /**
+   * `/mutuelle-senior` — competitor-style question list (régime, besoins par
+   * poste, civilité) + the Vertikl-required questions, same technical tail.
+   */
+  leaderSkin?: boolean;
 };
+
+/** `/mutuelle-senior` question order (leader skin). */
+export const V2_LEADER_QUESTION_STEPS: V2StepId[] = [
+  "regime",
+  "coveredPersons",
+  "needSoins",
+  "needHospi",
+  "needOptique",
+  "needDentaire",
+  "civility",
+  "currentMutualTariff",
+  "professionalStatus",
+  "identity",
+  "birthAndPostal",
+  "email",
+  "phone",
+];
 
 /** Default `/devis` questions (progress bar) — email then phone, separate. */
 export const V2_QUESTION_STEPS: V2StepId[] = [
@@ -93,6 +122,7 @@ export const V2_FLOW_STEPS: V2StepId[] = [
 export function getV2QuestionSteps(
   options: V2FormVariantOptions = {},
 ): V2StepId[] {
+  if (options.leaderSkin) return [...V2_LEADER_QUESTION_STEPS];
   const steps: V2StepId[] = [];
   if (options.askCareNeedsFirst) steps.push("careNeeds");
   if (options.askAgeInsteadOfBirthDate) steps.push("age");

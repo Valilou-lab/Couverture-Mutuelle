@@ -1,59 +1,61 @@
 "use client";
 
 import Image from "next/image";
-import { PiggyBank } from "lucide-react";
+import Link from "next/link";
+import { Glasses, HeartPulse, PiggyBank, ShieldCheck } from "lucide-react";
 import { QuoteFormV2 } from "@/components/form/v2/QuoteFormV2";
-import { SeniorFooter } from "@/components/landing/senior/SeniorFooter";
+import { useCookieConsent } from "@/context/CookieConsentContext";
 
 /*
- * `/mutuelle-senior`: long senior landing (title, form card, advantages,
- * pricing, FAQ, reassurance). The form is the shared QuoteFormV2, unchanged:
- * same steps, Vertikl submission and tracking as every other CM lead LP.
+ * `/mutuelle-senior`: same layout, fonts and form flow as the competitor
+ * senior LP Romain picked, in Couverture Mutuelle colours. The form is
+ * QuoteFormV2 with `leaderSkin` (same OTP → Vertikl precheck → consent →
+ * acquire tail and tracking as every CM lead LP).
  */
 
-const HEADING =
-  "text-center font-extrabold uppercase tracking-[-0.01em] text-[#3b0764]";
+const H2 =
+  "text-center font-bold uppercase leading-[1.2] text-[#3b0764] text-[1.75rem] lg:text-[2.2rem]";
 const CTA =
-  "inline-flex min-h-14 items-center justify-center rounded-lg bg-[#6d28d9] px-7 text-center text-[0.95rem] font-bold uppercase tracking-[0.02em] text-white shadow-[0_10px_24px_-12px_rgba(109,40,217,0.7)] transition hover:brightness-110";
+  "inline-block rounded-[6px] bg-[#3b0764] px-7 py-3 text-center text-[1rem] font-bold uppercase tracking-[0.03em] text-white transition hover:bg-[#4c1d95]";
 
 const ADVANTAGES = [
   {
-    icon: "/images/Pictos/picto-soins-courant.png",
-    title: "Une couverture adaptée à votre âge",
-    text: "Consultations, spécialistes, hospitalisation, prévention : vos garanties sont choisies selon les soins qui comptent vraiment après 55 ans.",
+    Icon: ShieldCheck,
+    title: "Protection Globale de la Santé",
+    text: "Une bonne mutuelle senior couvre vos besoins de santé dans leur ensemble, des soins courants à l’hospitalisation en passant par la prévention, pour que vous restiez serein.",
   },
   {
-    icon: "/images/Pictos/picto-dent.png",
-    title: "Dentaire et prothèses",
-    text: "Couronnes, bridges, implants : les remboursements varient beaucoup d’un contrat à l’autre. Nous vous aidons à repérer les plus solides.",
+    Icon: HeartPulse,
+    title: "Remboursement Dentaire Avantageux",
+    text: "Les contrats pensés pour les seniors remboursent mieux les soins dentaires, notamment les prothèses, pour limiter un reste à charge souvent élevé.",
   },
   {
-    icon: "/images/Pictos/picto-optique.png",
-    title: "Optique et audition",
-    text: "Lunettes, verres progressifs, appareils auditifs : comparez les contrats qui prennent réellement en charge ces frais.",
+    Icon: PiggyBank,
+    title: "Tarifs Avantageux",
+    text: "En comparant, vous trouvez des contrats au bon prix, avec des garanties de qualité, pour vous soigner sans vous ruiner.",
   },
   {
-    icon: null,
-    title: "Le juste prix",
-    text: "Comparer plusieurs offres permet souvent de garder de bonnes garanties pour une cotisation plus légère.",
+    Icon: Glasses,
+    title: "Stabilité des Garanties",
+    text: "Une mutuelle senior adaptée garde des garanties stables tout au long du contrat, sans baisse surprise de vos niveaux de remboursement.",
   },
 ] as const;
 
 const FAQ = [
   {
-    question: "À qui s’adresse une mutuelle senior ?",
+    question: "A qui s’adresse la mutuelle senior ?",
     answer:
-      "Aux personnes de 55 ans et plus, actives ou retraitées, qui veulent une complémentaire santé adaptée aux soins les plus fréquents à leur âge : dentaire, optique, audition et hospitalisation.",
+      "La mutuelle senior s’adresse surtout aux personnes de 55 ans et plus qui cherchent une complémentaire santé adaptée à leurs besoins. Elle peut aussi convenir à une personne plus jeune ayant des besoins de santé particuliers.",
   },
   {
-    question: "Pourquoi comparer sa mutuelle à la retraite ?",
+    question: "Pourquoi prendre une mutuelle senior ?",
     answer:
-      "À la retraite, la mutuelle d’entreprise prend généralement fin et les cotisations augmentent avec l’âge. Comparer permet de garder de bonnes garanties sans payer plus que nécessaire.",
+      "Avec l’âge, les besoins de soins augmentent. Une mutuelle senior réduit votre reste à charge et vous donne une couverture adaptée à votre âge, pour préserver votre santé et votre tranquillité d’esprit.",
   },
   {
-    question: "Comment savoir ce que ma mutuelle me rembourse ?",
+    question: "Comment savoir combien notre mutuelle nous rembourse ?",
     answer:
-      "Reportez-vous au tableau de garanties de votre contrat : il indique, pour chaque soin, le taux ou le forfait remboursé. Un conseiller peut aussi vous l’expliquer gratuitement.",
+      "Reportez-vous au tableau de garanties fourni par votre mutuelle. Il détaille la prise en charge de chaque dépense de santé et indique le taux de remboursement ou le forfait dont vous bénéficiez.",
   },
 ] as const;
 
@@ -66,26 +68,64 @@ const TRUST = [
   },
 ] as const;
 
-function DevisCta({ label }: { label: string }) {
+const FOOTER_LINKS = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/politique-de-confidentialite", label: "Politique Confidentialité" },
+  { href: "/cookies", label: "Politique de cookies" },
+  { href: "/partenaires", label: "Partenaires" },
+  { href: "/retirer-mon-consentement", label: "Politique de consentement et retrait" },
+] as const;
+
+function DevisCta() {
   return (
     <div className="flex justify-center px-4">
       <a href="#devis" className={CTA}>
-        {label}
+        J’obtiens un devis en quelques clics
       </a>
     </div>
+  );
+}
+
+function LightFooter() {
+  const { openPreferences } = useCookieConsent();
+  return (
+    <footer className="mt-10 border-t border-[#ececec] bg-[#f8f8f8] px-4 pb-16 pt-12 text-center text-[0.8rem] text-[#777]">
+      <nav
+        aria-label="Informations légales"
+        className="mx-auto max-w-[1100px] leading-[1.9]"
+      >
+        {FOOTER_LINKS.map((link, index) => (
+          <span key={link.href}>
+            {index > 0 ? <span className="px-1">|</span> : null}
+            <Link href={link.href} className="text-[#7c3aed] hover:underline">
+              {link.label}
+            </Link>
+          </span>
+        ))}
+        <span className="px-1">|</span>
+        <button
+          type="button"
+          onClick={openPreferences}
+          className="text-[#7c3aed] hover:underline"
+        >
+          Gérer mes cookies
+        </button>
+      </nav>
+      <p className="mt-5">©Couverturemutuelle.fr 2026</p>
+    </footer>
   );
 }
 
 export function MutuelleSeniorLanding({ className }: { className?: string }) {
   return (
     <div
-      className={`flex min-h-0 flex-1 flex-col bg-white text-[17px] leading-[1.6] text-zinc-800${
+      className={`flex min-h-0 flex-1 flex-col bg-white text-[#212529]${
         className ? ` ${className}` : ""
       }`}
     >
-      {/* 1. Logo + title */}
+      {/* Logo + titre */}
       <header className="bg-white px-4 pb-5 pt-5 lg:pb-6 lg:pt-4">
-        <div className="mx-auto flex max-w-[900px] flex-col items-center gap-4 lg:gap-3">
+        <div className="mx-auto flex max-w-[900px] flex-col items-center gap-5 lg:gap-3">
           <Image
             src="/logo-couverture-mutuelle.png"
             alt="Couverture Mutuelle"
@@ -93,80 +133,156 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
             height={357}
             loading="eager"
             fetchPriority="high"
-            className="block h-14 w-auto lg:h-14"
+            className="block h-[78px] w-auto lg:h-[76px]"
           />
-          <h1
-            className={`${HEADING} text-[1.55rem] leading-[1.2] lg:text-[1.9rem] lg:leading-[1.25]`}
-          >
-            Mutuelle senior : protégez votre santé
-            <span className="block text-[#6d28d9]">
-              sans payer trop cher
-            </span>
+          <h1 className="text-center text-[1.95rem] font-bold uppercase leading-[1.3] text-[#3b0764] lg:text-[1.95rem] lg:leading-[1.25]">
+            Mutuelle senior : prenez soin de votre santé en toute sérénité
           </h1>
         </div>
       </header>
 
-      {/* 2. Form card */}
-      <section className="bg-[#f3efff] px-3 py-3 lg:px-6 lg:py-3">
+      {/* Formulaire */}
+      <section className="bg-[#f3efff] px-3 py-3 lg:py-2.5">
         <div
           id="devis"
-          className="mx-auto max-w-[1024px] scroll-mt-2 overflow-hidden rounded-[22px] border-[5px] border-[#6d28d9] bg-white"
+          className="mx-auto max-w-[1024px] scroll-mt-2 overflow-hidden rounded-[16px] border-[5px] border-[#7c3aed] bg-white"
         >
-          <p className="bg-[#6d28d9] px-4 pb-4 pt-3 text-center text-[1.45rem] font-semibold leading-[1.25] text-white lg:pb-3 lg:pt-2.5 lg:text-[1.75rem]">
+          <p className="leader-card-bar bg-[#7c3aed] px-4 pb-3 pt-2 text-center text-[2.25rem] leading-[1.2] text-white lg:pb-2 lg:pt-1.5 lg:text-[1.95rem]">
             Obtenez votre devis
-            <span className="block">personnalisé en quelques clics !</span>
+            <br />
+            personnalisé en un instant !
           </p>
-          <div className="lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-4 lg:px-8 lg:py-4">
-            <div className="hidden justify-center lg:flex">
-              <Image
-                src="/images/mascotte-sourit-et-salue.png"
-                alt=""
-                width={1536}
-                height={1024}
-                sizes="360px"
-                className="h-auto w-[340px] max-w-full"
-              />
-            </div>
-            <div className="mx-auto w-full max-w-[560px] px-3 pb-4 pt-3 lg:px-0 lg:py-0">
-              <QuoteFormV2 />
+          <div className="relative lg:flex lg:min-h-[500px] lg:items-center lg:px-10 lg:py-6">
+            <Image
+              src="/images/mascotte-sourit-et-salue.png"
+              alt=""
+              width={1536}
+              height={1024}
+              sizes="360px"
+              loading="eager"
+              className="pointer-events-none absolute z-10 left-[4%] top-[58%] hidden h-auto w-[340px] -translate-y-1/2 lg:block"
+            />
+            <div className="mx-auto w-full max-w-[520px] px-3 pb-6 pt-4 lg:max-w-none lg:px-0 lg:py-0">
+              <QuoteFormV2 leaderSkin />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Advantages */}
-      <section className="px-4 pb-4 pt-10 lg:px-8 lg:pt-12">
-        <h2 className={`${HEADING} text-[1.6rem] lg:text-[2.1rem]`}>
-          Les avantages
+      {/* Les avantages */}
+      <section className="px-4 pt-8 lg:px-8">
+        <h2 className={H2}>Les avantages</h2>
+        <ul className="mx-auto mt-8 grid max-w-[1300px] gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {ADVANTAGES.map(({ Icon, title, text }) => (
+            <li
+              key={title}
+              className="flex flex-col items-center rounded-[18px] bg-white px-8 pb-10 pt-6 text-center shadow-[0_0_24px_rgba(0,0,0,0.08)]"
+            >
+              <span className="flex h-20 w-10 items-center justify-center rounded-full bg-[#7c3aed] text-white">
+                <Icon aria-hidden className="h-6 w-6" strokeWidth={2.2} />
+              </span>
+              <h3 className="mt-3 text-[1.15rem] font-bold leading-[1.25] text-[#2e1065]">
+                {title}
+              </h3>
+              <p className="mt-5 text-[0.95rem] leading-[1.85] text-[#333]">
+                {text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Tarifs */}
+      <section className="px-4 pt-6 lg:px-8">
+        <h2 className={H2}>Quels tarifs pour une mutuelle senior ?</h2>
+        <div className="mx-auto mt-8 grid max-w-[1300px] items-center gap-6 lg:grid-cols-2">
+          <Image
+            src="/images/hero-couple-laptops.jpg"
+            alt="Couple de seniors comparant leur mutuelle"
+            width={1024}
+            height={682}
+            sizes="(min-width: 1024px) 640px, 100vw"
+            className="h-auto w-full rounded-[22px] object-cover"
+          />
+          <div className="grid gap-4 text-[1rem] leading-[1.55] text-[#2e2e4f]">
+            <p>
+              Votre lieu d’habitation joue beaucoup dans le tarif d’une mutuelle
+              senior : à garanties égales, vivre dans une grande ville coûte
+              souvent plus cher qu’en zone rurale.
+              <br />
+              De plus, plus votre contrat contient des{" "}
+              <strong>garanties renforcées,</strong> plus votre cotisation sera
+              élevée.
+            </p>
+            <p>
+              Votre <strong>âge</strong> compte aussi : la cotisation augmente
+              généralement avec les années. Si vos ressources sont modestes,
+              vous pouvez bénéficier de la{" "}
+              <strong>Complémentaire santé solidaire (CSS).</strong>
+            </p>
+            <p>
+              Selon les ressources annuelles de votre foyer, elle vous apporte
+              une protection santé gratuite ou avec une petite participation
+              financière.
+            </p>
+            <p>
+              <strong>
+                Comparer gratuitement les offres est le meilleur moyen de payer
+                le juste prix.
+              </strong>
+            </p>
+          </div>
+        </div>
+        <div className="pt-8">
+          <DevisCta />
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="px-4 pt-10 lg:px-8">
+        <h2 className={H2}>Questions fréquentes</h2>
+        <div className="mx-auto mt-8 grid max-w-[1300px] gap-5 lg:grid-cols-2">
+          {FAQ.map((item, index) => (
+            <div
+              key={item.question}
+              className={`rounded-[18px] bg-[#f3f1fb] px-6 py-6 lg:px-10${
+                index === FAQ.length - 1 ? " lg:col-span-2" : ""
+              }`}
+            >
+              <h3 className="text-[1.15rem] font-bold leading-[1.3] text-[#2e1065]">
+                {item.question}
+              </h3>
+              <p className="mt-1 text-[1.05rem] leading-[1.45] text-[#212529]">
+                {item.answer}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mx-auto mt-8 max-w-[640px] text-center text-[1.05rem] font-bold leading-[1.6] text-black">
+          D’autres questions ?
+          <br />
+          Besoin d’être accompagné (e) gratuitement par un expert ?
+        </p>
+        <div className="pt-12">
+          <DevisCta />
+        </div>
+      </section>
+
+      {/* Réassurance (à la place des avis clients) */}
+      <section className="px-4 pt-6 lg:px-8">
+        <h2 className="text-center text-[1.9rem] font-bold text-[#2e1065]">
+          Pourquoi nous faire confiance
         </h2>
-        <ul className="mx-auto mt-6 grid max-w-[1300px] gap-5 sm:grid-cols-2 lg:mt-8 lg:grid-cols-4 lg:gap-6">
-          {ADVANTAGES.map((item) => (
+        <ul className="mx-auto mt-6 grid max-w-[940px] gap-5 sm:grid-cols-3">
+          {TRUST.map((item) => (
             <li
               key={item.title}
-              className="flex flex-col items-center rounded-2xl bg-white px-6 pb-7 pt-6 text-center shadow-[0_6px_28px_-8px_rgba(59,7,100,0.18)]"
+              className="rounded-[6px] border border-[#e5e5e5] bg-white px-5 py-6 text-center"
             >
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#ede9fe]">
-                {item.icon ? (
-                  <Image
-                    src={item.icon}
-                    alt=""
-                    width={1080}
-                    height={1080}
-                    sizes="56px"
-                    className="h-14 w-14"
-                  />
-                ) : (
-                  <PiggyBank
-                    aria-hidden
-                    className="h-11 w-11 text-[#7c3aed]"
-                    strokeWidth={2.2}
-                  />
-                )}
-              </span>
-              <h3 className="mt-4 text-[1.1rem] font-bold leading-[1.3] text-[#3b0764]">
+              <p className="text-[1.05rem] font-bold text-[#555]">
                 {item.title}
-              </h3>
-              <p className="mt-3 text-[0.95rem] leading-[1.7] text-zinc-700">
+              </p>
+              <p className="mt-2 text-[0.95rem] leading-[1.5] text-[#444]">
                 {item.text}
               </p>
             </li>
@@ -174,116 +290,7 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
         </ul>
       </section>
 
-      {/* 4. Pricing */}
-      <section className="px-4 pt-10 lg:px-8 lg:pt-12">
-        <h2 className={`${HEADING} text-[1.6rem] leading-[1.25] lg:text-[2.1rem]`}>
-          Quel prix pour une mutuelle senior ?
-        </h2>
-        <div className="mx-auto mt-6 grid max-w-[1300px] items-center gap-6 lg:mt-8 lg:grid-cols-2 lg:gap-8">
-          <Image
-            src="/images/hero-couple-laptops.jpg"
-            alt="Couple de seniors comparant leur mutuelle sur ordinateur"
-            width={1024}
-            height={682}
-            sizes="(min-width: 1024px) 640px, 100vw"
-            className="h-auto w-full rounded-2xl object-cover"
-          />
-          <div className="grid gap-4 text-[1rem] leading-[1.65] text-zinc-700">
-            <p>
-              Le tarif d’une mutuelle senior dépend surtout de{" "}
-              <strong className="text-[#3b0764]">
-                votre âge, de votre lieu d’habitation
-              </strong>{" "}
-              et du niveau de garanties choisi. À garanties égales, une grande
-              ville coûte souvent plus cher qu’une zone rurale.
-            </p>
-            <p>
-              Plus les garanties sont{" "}
-              <strong className="text-[#3b0764]">renforcées</strong> (dentaire,
-              optique, hospitalisation), plus la cotisation augmente.
-              L’essentiel est de payer pour ce dont vous avez vraiment besoin.
-            </p>
-            <p>
-              Si vos revenus sont modestes, la{" "}
-              <strong className="text-[#3b0764]">
-                Complémentaire santé solidaire (CSS)
-              </strong>{" "}
-              peut prendre en charge tout ou partie de votre complémentaire
-              santé.
-            </p>
-            <p className="font-bold text-[#3b0764]">
-              Le comparatif est gratuit et sans engagement : vous voyez les
-              offres avant de décider.
-            </p>
-          </div>
-        </div>
-        <div className="pt-8">
-          <DevisCta label="J’obtiens mon devis en quelques clics" />
-        </div>
-      </section>
-
-      {/* 5. FAQ */}
-      <section className="px-4 pt-12 lg:px-8">
-        <h2 className={`${HEADING} text-[1.6rem] lg:text-[2.1rem]`}>
-          Questions fréquentes
-        </h2>
-        <div className="mx-auto mt-6 grid max-w-[1300px] gap-5 lg:mt-8 lg:grid-cols-2">
-          {FAQ.map((item, index) => (
-            <div
-              key={item.question}
-              className={`rounded-2xl bg-[#f5f3ff] px-6 py-6 lg:px-10${
-                index === FAQ.length - 1 ? " lg:col-span-2" : ""
-              }`}
-            >
-              <h3 className="text-[1.1rem] font-bold leading-[1.35] text-[#3b0764]">
-                {item.question}
-              </h3>
-              <p className="mt-1.5 text-[1rem] leading-[1.6] text-zinc-800">
-                {item.answer}
-              </p>
-            </div>
-          ))}
-        </div>
-        <p className="mx-auto mt-8 max-w-[640px] text-center font-bold leading-[1.6] text-zinc-900">
-          D’autres questions ?
-          <span className="block">
-            Un conseiller vous accompagne gratuitement.
-          </span>
-        </p>
-        <div className="pt-6">
-          <DevisCta label="J’obtiens mon devis en quelques clics" />
-        </div>
-      </section>
-
-      {/* 6. Reassurance */}
-      <section className="px-4 pb-14 pt-12 lg:px-8">
-        <h2 className="text-center text-[1.5rem] font-bold text-[#3b0764] lg:text-[1.9rem]">
-          Pourquoi passer par Couverture Mutuelle ?
-        </h2>
-        <ul className="mx-auto mt-6 grid max-w-[960px] gap-4 sm:grid-cols-3">
-          {TRUST.map((item) => (
-            <li
-              key={item.title}
-              className="flex flex-col items-center rounded-xl border border-zinc-200 bg-white px-5 py-6 text-center"
-            >
-              <Image
-                src="/images/Pictos/picto-check-vert.webp"
-                alt=""
-                width={128}
-                height={128}
-                sizes="40px"
-                className="h-10 w-10"
-              />
-              <p className="mt-3 text-[1.05rem] font-bold text-[#3b0764]">
-                {item.title}
-              </p>
-              <p className="mt-1 text-[0.95rem] text-zinc-600">{item.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <SeniorFooter />
+      <LightFooter />
     </div>
   );
 }

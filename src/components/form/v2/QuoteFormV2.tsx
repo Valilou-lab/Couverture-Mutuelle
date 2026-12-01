@@ -10,9 +10,12 @@ import {
 import Link from "next/link";
 import {
   COVERED_PERSONS,
+  PROFESSIONAL_STATUSES,
   initialFormData,
   type CareNeedId,
+  type CivilityId,
   type CoveredPersonId,
+  type ProfessionalStatusId,
   type FormStepId,
   type QuoteFormData,
 } from "@/components/form/types";
@@ -74,8 +77,55 @@ import { StepSearchingV2 } from "./StepSearchingV2";
 import { StepEligiblePartnersV2 } from "./StepEligiblePartnersV2";
 import { StepPhoneVerifyV2 } from "./StepPhoneVerifyV2";
 import { StepConfirmationV2 } from "./StepConfirmationV2";
+import {
+  FemaleIcon,
+  LeaderChoiceStep,
+  LeaderIdentityStep,
+  MaleIcon,
+} from "./leader/LeaderSteps";
 
 const ADVANCE_DELAY_MS = 320;
+
+/* `/mutuelle-senior` (leader skin) question content. */
+const LEADER_REGIMES = [
+  { id: "general", label: "Général" },
+  { id: "tns", label: "Travailleur Non Salarié" },
+  { id: "autre", label: "Autres régimes ..." },
+] as const;
+const LEADER_COVERED: { id: CoveredPersonId; label: string }[] = [
+  { id: "moi", label: "Moi" },
+  { id: "moi-conjoint", label: "Conjoint(e) et moi" },
+  { id: "moi-enfants", label: "Mes enfant(s) et moi" },
+  { id: "moi-conjoint-enfants", label: "Conjoint(e), enfant(s) et moi" },
+];
+const LEADER_LEVELS = [
+  { id: "economique", label: "Économique" },
+  { id: "moyen", label: "Moyen" },
+  { id: "maximum", label: "Maximum" },
+] as const;
+type LeaderNeedStep = "needSoins" | "needHospi" | "needOptique" | "needDentaire";
+const LEADER_NEEDS: Record<
+  LeaderNeedStep,
+  { title: string; care: CareNeedId }
+> = {
+  needSoins: {
+    title: "Quels sont vos besoins en soins médicaux ?",
+    care: "soins-courants",
+  },
+  needHospi: {
+    title: "Quels sont vos besoins en hospitalisation ?",
+    care: "hospitalisation",
+  },
+  needOptique: { title: "Quels sont vos besoins en optique ?", care: "optique" },
+  needDentaire: {
+    title: "Quels sont vos besoins en dentaire ?",
+    care: "dentaire",
+  },
+};
+const LEADER_NEED_STEPS = Object.keys(LEADER_NEEDS) as LeaderNeedStep[];
+function isLeaderNeedStep(step: V2StepId): step is LeaderNeedStep {
+  return (LEADER_NEED_STEPS as string[]).includes(step);
+}
 const ELIGIBILITY_ERROR =
   "Impossible de vérifier vos offres pour le moment. Merci de réessayer.";
 
@@ -123,14 +173,15 @@ export function QuoteFormV2({
   onStepChange,
   askAgeInsteadOfBirthDate = false,
   askCareNeedsFirst = false,
+  leaderSkin = false,
   consentVariant = "senior",
   coveredPersonsTitle = "Qui doit être assuré ?",
   careNeedsTitle = "Sur quels soins voulez-vous être mieux remboursé(e)\u00a0?",
   durationLabel,
 }: QuoteFormV2Props = {}) {
   const variantOptions = useMemo<V2FormVariantOptions>(
-    () => ({ askAgeInsteadOfBirthDate, askCareNeedsFirst }),
-    [askAgeInsteadOfBirthDate, askCareNeedsFirst],
+    () => ({ askAgeInsteadOfBirthDate, askCareNeedsFirst, leaderSkin }),
+    [askAgeInsteadOfBirthDate, askCareNeedsFirst, leaderSkin],
   );
   const questionSteps = useMemo(
     () => getV2QuestionSteps(variantOptions),
@@ -169,6 +220,11 @@ export function QuoteFormV2({
   const [acquireError, setAcquireError] = useState(false);
   const [phoneProofReady, setPhoneProofReady] = useState(false);
   const [resendCooldownSec, setResendCooldownSec] = useState(0);
+  /** Leader skin only — régime is asked but not sent (no Vertikl field). */
+  const [leaderRegime, setLeaderRegime] = useState("");
+  const [leaderNeedLevels, setLeaderNeedLevels] = useState<
+    Partial<Record<LeaderNeedStep, string>>
+  >({});
 
   const questionStepIndex = questionSteps.indexOf(step);
   const showProgress = questionStepIndex >= 0;
@@ -289,7 +345,7 @@ export function QuoteFormV2({
     setErrors({});
     const idx = questionSteps.indexOf("birthAndPostal");
     if (idx >= 0) trackTikTokFormStepCompleted(idx + 1, "birthAndPostal");
-    advanceAfterDelay("identity");
+    advanceAfterDelay(questionSteps[idx + 1] ?? "identity");
   }, [
     advanceAfterDelay,
     askAgeInsteadOfBirthDate,
@@ -306,8 +362,9 @@ export function QuoteFormV2({
       return;
     }
     setErrors({});
-    advanceAfterDelay("email");
-  }, [advanceAfterDelay, data, isAdvancing]);
+    const idx = questionSteps.indexOf("identity");
+    advanceAfterDelay(questionSteps[idx + 1] ?? "email");
+  }, [advanceAfterDelay, data, isAdvancing, questionSteps]);
 
   const goNextFromEmail = useCallback(() => {
     if (isAdvancing) return;
@@ -743,7 +800,134 @@ export function QuoteFormV2({
     [patch],
   );
 
-  const stepContent = (
+  const leaderContent = leaderSkin ? (
+    <>
+      {step === "regime" ? (
+        <LeaderChoiceStep
+          title="Quel est votre régime de sécurité sociale ?"
+          subtitle="Indiquez votre régime de sécurité sociale"
+          options={LEADER_REGIMES}
+          selectedId={leaderRegime}
+          disabled={isAdvancing}
+          onSelect={(id) => {
+            setLeaderRegime(id);
+            selectAndAdvance({}, "regime");
+          }}
+        />
+      ) : null}
+      {step === "coveredPersons" ? (
+        <LeaderChoiceStep
+          title="Qui souhaitez-vous assurer ?"
+          subtitle="Sélectionnez le profil qui vous correspond"
+          options={LEADER_COVERED}
+          selectedId={data.coveredPersons}
+          disabled={isAdvancing}
+          error={errors.coveredPersons}
+          onSelect={(id) =>
+            selectAndAdvance(
+              { coveredPersons: id as CoveredPersonId, spouseBirthDate: "" },
+              "coveredPersons",
+            )
+          }
+        />
+      ) : null}
+      {isLeaderNeedStep(step) ? (
+        <LeaderChoiceStep
+          title={LEADER_NEEDS[step].title}
+          subtitle="Indiquez le niveau de remboursement souhaité"
+          options={LEADER_LEVELS}
+          selectedId={leaderNeedLevels[step]}
+          disabled={isAdvancing}
+          onSelect={(level) => {
+            const levels = { ...leaderNeedLevels, [step]: level };
+            setLeaderNeedLevels(levels);
+            // « Maximum » → Vertikl `priority_care` for that post.
+            const careNeeds = LEADER_NEED_STEPS.filter(
+              (key) => levels[key] === "maximum",
+            ).map((key) => LEADER_NEEDS[key].care);
+            selectAndAdvance({ careNeeds }, step);
+          }}
+        />
+      ) : null}
+      {step === "civility" ? (
+        <LeaderChoiceStep
+          title="Vous êtes..."
+          subtitle="Choisissez votre civilité"
+          tiles
+          options={[
+            { id: "m", label: "Un homme", icon: <MaleIcon /> },
+            { id: "mme", label: "Une femme", icon: <FemaleIcon /> },
+          ]}
+          selectedId={data.civility}
+          disabled={isAdvancing}
+          onSelect={(id) =>
+            selectAndAdvance({ civility: id as CivilityId }, "civility")
+          }
+        />
+      ) : null}
+      {step === "currentMutualTariff" ? (
+        <LeaderChoiceStep
+          title="Avez-vous déjà une mutuelle ?"
+          subtitle="Indiquez si vous êtes couvert(e) aujourd’hui"
+          options={[
+            { id: "oui", label: "Oui" },
+            { id: "non", label: "Non" },
+          ]}
+          selectedId={data.alreadyInsured}
+          disabled={isAdvancing}
+          error={errors.alreadyInsured}
+          onSelect={(id) =>
+            selectAndAdvance(
+              { alreadyInsured: id as "oui" | "non" },
+              "currentMutualTariff",
+            )
+          }
+        />
+      ) : null}
+      {step === "professionalStatus" ? (
+        <LeaderChoiceStep
+          title="Quelle est votre situation professionnelle ?"
+          subtitle="Sélectionnez la situation qui vous correspond"
+          options={PROFESSIONAL_STATUSES}
+          selectedId={data.professionalStatus}
+          disabled={isAdvancing}
+          error={errors.professionalStatus}
+          onSelect={(id) =>
+            selectAndAdvance(
+              { professionalStatus: id as ProfessionalStatusId },
+              "professionalStatus",
+            )
+          }
+        />
+      ) : null}
+      {step === "identity" ? (
+        <LeaderIdentityStep
+          data={data}
+          errors={errors}
+          disabled={isAdvancing}
+          onPatch={patch}
+          onNext={goNextFromIdentity}
+        />
+      ) : null}
+    </>
+  ) : null;
+
+  /** Steps the leader skin draws itself (the rest reuse the V2 components). */
+  const leaderOwnsStep =
+    leaderSkin &&
+    (step === "regime" ||
+      step === "coveredPersons" ||
+      isLeaderNeedStep(step) ||
+      step === "civility" ||
+      step === "currentMutualTariff" ||
+      step === "professionalStatus" ||
+      step === "identity");
+
+  const stepContent = leaderOwnsStep ? (
+    <div key={step} className="form-step-enter">
+      {leaderContent}
+    </div>
+  ) : (
     <div key={step} className="form-step-enter">
       {step === "careNeeds" ? (
         <StepCareNeeds
@@ -941,7 +1125,11 @@ export function QuoteFormV2({
         <div ref={formRootRef} className="w-full scroll-mt-24">
         <div
           id="formulaire-devis"
-          className="relative overflow-hidden rounded-[28px] border border-[#ddd6fe] bg-white shadow-[0_10px_30px_-18px_rgba(98,41,208,0.45)]"
+          className={
+            leaderSkin
+              ? "form-leader relative bg-white"
+              : "relative overflow-hidden rounded-[28px] border border-[#ddd6fe] bg-white shadow-[0_10px_30px_-18px_rgba(98,41,208,0.45)]"
+          }
         >
           <div
             className={`relative grid gap-4 px-4 pb-4 min-[760px]:px-7 min-[760px]:pb-5 ${
@@ -963,7 +1151,7 @@ export function QuoteFormV2({
                 className="absolute left-1.5 top-1.5 z-20 sm:left-2.5 sm:top-2"
               />
             ) : null}
-            {showProgress ? (
+            {showProgress && !leaderSkin ? (
               <ProgressBar
                 current={progressCurrent}
                 total={questionSteps.length}
@@ -972,7 +1160,7 @@ export function QuoteFormV2({
             ) : null}
             {stepContent}
 
-            <p className="flex items-center justify-center gap-2 text-[0.95rem] text-zinc-600">
+            <p className="form-v2-no-call-note flex items-center justify-center gap-2 text-[0.95rem] text-zinc-600">
               <span
                 aria-hidden="true"
                 className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border border-emerald-600 bg-emerald-600 text-white"
