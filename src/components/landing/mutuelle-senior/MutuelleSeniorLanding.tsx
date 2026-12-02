@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Glasses, HeartPulse, PiggyBank, ShieldCheck } from "lucide-react";
+import type { ReactNode } from "react";
+import { CalendarClock, Hospital, LockKeyhole } from "lucide-react";
 import { QuoteFormV2 } from "@/components/form/v2/QuoteFormV2";
 import { useCookieConsent } from "@/context/CookieConsentContext";
 
@@ -18,28 +19,69 @@ const H2 =
 const CTA =
   "inline-block rounded-[6px] bg-[#3b0764] px-7 py-3 text-center text-[1rem] font-bold uppercase tracking-[0.03em] text-white transition hover:bg-[#4c1d95]";
 
-const ADVANTAGES = [
+/** White tooth pictogram (lucide has no tooth icon). */
+function ToothIcon() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- local pictogram tinted white
+    <img
+      src="/images/Pictos/picto-dent.png"
+      alt=""
+      aria-hidden
+      className="h-7 w-7 object-contain brightness-0 invert"
+    />
+  );
+}
+
+const ICON = "h-7 w-7";
+
+/** « 4 bonnes raisons de vérifier votre mutuelle » — senior conversion section under the form. */
+const REASONS: { icon: ReactNode; title: string; text: ReactNode }[] = [
   {
-    Icon: ShieldCheck,
-    title: "Protection Globale de la Santé",
-    text: "Une bonne mutuelle senior couvre vos besoins de santé dans leur ensemble, des soins courants à l’hospitalisation en passant par la prévention, pour que vous restiez serein.",
+    icon: <CalendarClock aria-hidden className={ICON} strokeWidth={2.2} />,
+    title: "Comparez avant la prochaine hausse",
+    text: (
+      <>
+        Votre <strong>tarif peut augmenter</strong> alors que vos garanties, elles, ne s’améliorent pas.
+        <br />
+        Comparer maintenant permet de vérifier si vous payez encore <strong>le juste prix</strong>.
+      </>
+    ),
   },
   {
-    Icon: HeartPulse,
-    title: "Remboursement Dentaire Avantageux",
-    text: "Les contrats pensés pour les seniors remboursent mieux les soins dentaires, notamment les prothèses, pour limiter un reste à charge souvent élevé.",
+    icon: <ToothIcon />,
+    title: "Jusqu’à 500 € par implant",
+    text: (
+      <>
+        Le dentaire peut vite laisser un <strong>reste à charge important</strong>.
+        <br />
+        Certains contrats prévoient <strong>jusqu’à 500 € par implant</strong>, selon les garanties choisies.
+      </>
+    ),
   },
   {
-    Icon: PiggyBank,
-    title: "Tarifs Avantageux",
-    text: "En comparant, vous trouvez des contrats au bon prix, avec des garanties de qualité, pour vous soigner sans vous ruiner.",
+    icon: <Hospital aria-hidden className={ICON} strokeWidth={2.2} />,
+    title: "Hospitalisation : vérifiez vos garanties",
+    text: (
+      <>
+        Chirurgien, anesthésiste, chambre particulière… <strong>les frais peuvent vite grimper</strong>.
+        <br />
+        Une bonne mutuelle senior doit surtout vous protéger <strong>quand la facture devient importante</strong>.
+      </>
+    ),
   },
   {
-    Icon: Glasses,
-    title: "Stabilité des Garanties",
-    text: "Une mutuelle senior adaptée garde des garanties stables tout au long du contrat, sans baisse surprise de vos niveaux de remboursement.",
+    icon: <LockKeyhole aria-hidden className={ICON} strokeWidth={2.2} />,
+    title: "Vos coordonnées restent sous contrôle",
+    text: (
+      <>
+        Nous vérifions votre numéro <strong>par code SMS</strong> pour sécuriser votre demande et limiter les faux
+        dossiers.
+        <br />
+        Vous savez <strong>à quels courtiers</strong> vos informations sont transmises.
+      </>
+    ),
   },
-] as const;
+];
 
 const FAQ = [
   {
@@ -169,22 +211,22 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
         </div>
       </section>
 
-      {/* Les avantages */}
+      {/* 4 bonnes raisons (remplace « Les avantages ») */}
       <section className="px-4 pt-8 lg:px-8">
-        <h2 className={H2}>Les avantages</h2>
+        <h2 className={H2}>4 bonnes raisons de vérifier votre mutuelle</h2>
         <ul className="mx-auto mt-8 grid max-w-[1300px] gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {ADVANTAGES.map(({ Icon, title, text }) => (
+          {REASONS.map(({ icon, title, text }) => (
             <li
               key={title}
-              className="flex flex-col items-center rounded-[18px] bg-white px-8 pb-10 pt-6 text-center shadow-[0_0_24px_rgba(0,0,0,0.08)]"
+              className="flex flex-col items-center rounded-[18px] bg-white px-7 pb-9 pt-6 text-center shadow-[0_0_24px_rgba(0,0,0,0.08)]"
             >
-              <span className="flex h-20 w-10 items-center justify-center rounded-full bg-[#7c3aed] text-white">
-                <Icon aria-hidden className="h-6 w-6" strokeWidth={2.2} />
+              <span className="flex h-20 w-12 items-center justify-center rounded-full bg-[#7c3aed] text-white">
+                {icon}
               </span>
-              <h3 className="mt-3 text-[1.15rem] font-bold leading-[1.25] text-[#2e1065]">
+              <h3 className="mt-4 text-[1.3rem] font-bold leading-[1.25] text-[#2e1065]">
                 {title}
               </h3>
-              <p className="mt-5 text-[0.95rem] leading-[1.85] text-[#333]">
+              <p className="mt-4 text-[1.08rem] leading-[1.65] text-[#333] [&_strong]:font-bold [&_strong]:text-[#2e1065]">
                 {text}
               </p>
             </li>
