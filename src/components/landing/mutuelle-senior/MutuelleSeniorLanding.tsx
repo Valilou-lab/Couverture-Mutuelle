@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CalendarClock, Hospital, LockKeyhole } from "lucide-react";
+import { CalendarClock, FileText, HeartPulse, Hospital, LockKeyhole, UserRound } from "lucide-react";
 import { QuoteFormV2 } from "@/components/form/v2/QuoteFormV2";
 import { useCookieConsent } from "@/context/CookieConsentContext";
 
@@ -83,11 +83,23 @@ const REASONS: { icon: ReactNode; title: string; text: ReactNode }[] = [
   },
 ];
 
-/** Average 2026 prices, single person — Meilleurtaux (89,96 € / 110,62 € / 146,91 €), rounded. */
-const PRICES_2026 = [
-  { age: "50 – 55 ans", price: "90" },
-  { age: "56 – 65 ans", price: "111" },
-  { age: "66 ans et +", price: "147" },
+/** Three simple price factors — no amounts on purpose (reassuring, not anxiety-inducing). */
+const PRICE_FACTORS = [
+  {
+    Icon: UserRound,
+    title: "Votre âge",
+    text: "Le tarif évolue avec l’âge, mais tous les contrats n’augmentent pas de la même façon.",
+  },
+  {
+    Icon: HeartPulse,
+    title: "Vos besoins",
+    text: "Dentaire, hospitalisation, optique… choisissez de bonnes garanties là où elles vous sont réellement utiles.",
+  },
+  {
+    Icon: FileText,
+    title: "Votre contrat actuel",
+    text: "Un contrat souscrit il y a plusieurs années n’est pas forcément encore le plus intéressant aujourd’hui.",
+  },
 ] as const;
 
 /** « Les questions que vous vous posez avant de changer de mutuelle » — classic, high-trust layout. */
@@ -299,57 +311,49 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
         </ul>
       </section>
 
-      {/* Tarifs 2026 (remplace « Quels tarifs pour une mutuelle senior ? ») */}
+      {/* Bon prix (remplace « Mutuelle senior en 2026 : payez-vous trop cher ? ») */}
       <section className="px-4 pt-14 lg:px-8 lg:pt-16">
-        <h2 className={H2}>Mutuelle senior en 2026&nbsp;: payez-vous trop cher&nbsp;?</h2>
-        <p className="mx-auto mt-5 max-w-[760px] text-center text-[1.15rem] leading-[1.6] text-[#2e2e4f] lg:text-[1.25rem]">
-          En 2026, le prix d’une mutuelle <strong className="text-[#2e1065]">augmente fortement avec l’âge</strong>.
-          Pourtant, à garanties comparables, <strong className="text-[#2e1065]">les écarts entre assureurs peuvent être importants</strong>.
-          Avant d’accepter une nouvelle hausse, vérifiez où vous vous situez.
-        </p>
-
-        <ul className="mx-auto mt-10 grid max-w-[1000px] gap-5 sm:grid-cols-3">
-          {PRICES_2026.map((row) => (
-            <li
-              key={row.age}
-              className="flex flex-col items-center rounded-[18px] border-2 border-[#ddd6fe] bg-[#f8f6ff] px-6 py-8 text-center"
-            >
-              <p className="text-[1.3rem] font-bold text-[#2e1065] lg:text-[1.4rem]">{row.age}</p>
-              <p className="mt-3 flex items-baseline gap-1 text-[#7c3aed]">
-                <span className="text-[1.6rem] font-bold">≈</span>
-                <span className="text-[3.4rem] font-extrabold leading-none tracking-[-0.03em] lg:text-[3.8rem]">{row.price}</span>
-                <span className="text-[1.6rem] font-bold">€</span>
-              </p>
-              <p className="mt-1 text-[1.05rem] font-semibold text-[#555]">par mois</p>
-            </li>
-          ))}
-        </ul>
-        <p className="mx-auto mt-4 max-w-[760px] text-center text-[0.95rem] leading-[1.5] text-[#666]">
-          Prix moyens constatés en 2026 pour une personne seule (source&nbsp;: Meilleurtaux). Ce ne sont pas des tarifs garantis&nbsp;:
-          votre prix dépend de votre âge, de votre lieu de vie et des garanties choisies.
-        </p>
-
-        <div className="mx-auto mt-10 max-w-[860px] rounded-[18px] border-l-[6px] border-[#7c3aed] bg-[#f3efff] px-6 py-7 lg:px-10">
-          <p className="text-[1.35rem] font-bold leading-[1.3] text-[#2e1065] lg:text-[1.5rem]">
-            Un prix bas, oui. Mais pas au détriment de vos besoins.
+        <h2 className={H2}>Votre mutuelle est-elle encore au bon prix&nbsp;?</h2>
+        <div className="mx-auto mt-5 grid max-w-[760px] gap-3 text-center text-[1.15rem] leading-[1.65] text-[#2e2e4f] lg:text-[1.22rem]">
+          <p>
+            À âge égal, deux personnes peuvent payer des tarifs très différents selon leur lieu de résidence, leurs
+            garanties et leur contrat.
           </p>
-          <p className="mt-3 text-[1.12rem] leading-[1.6] text-[#2e2e4f]">
-            Certaines offres d’entrée de gamme peuvent être nettement moins chères. Mais le bon contrat est surtout celui qui
-            couvre correctement vos besoins importants&nbsp;:{" "}
-            <strong className="text-[#2e1065]">hospitalisation, dentaire, optique et spécialistes</strong>.
+          <p>
+            Un tarif élevé <strong className="text-[#2e1065]">n’est donc pas forcément une fatalité</strong>.
+          </p>
+          <p>
+            Le plus important est de comparer ce que vous payez avec{" "}
+            <strong className="text-[#2e1065]">les garanties dont vous avez réellement besoin</strong>.
           </p>
         </div>
 
-        <div className="mt-10 flex flex-col items-center px-2 text-center">
+        <ul className="mx-auto mt-10 grid max-w-[1000px] gap-6 sm:grid-cols-3">
+          {PRICE_FACTORS.map(({ Icon, title, text }) => (
+            <li key={title} className="flex flex-col items-center px-3 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f3efff] text-[#7c3aed]">
+                <Icon aria-hidden className="h-7 w-7" strokeWidth={2} />
+              </span>
+              <h3 className="mt-3 text-[1.3rem] font-bold text-[#2e1065]">{title}</h3>
+              <p className="mt-2 text-[1.08rem] leading-[1.6] text-[#333]">{text}</p>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mx-auto mt-10 max-w-[860px] rounded-[18px] bg-[#f3efff] px-6 py-8 text-center lg:px-10">
+          <p className="text-[1.4rem] font-bold leading-[1.3] text-[#2e1065] lg:text-[1.55rem]">
+            Vous payez peut-être trop cher sans le savoir.
+          </p>
+          <p className="mx-auto mt-3 max-w-[620px] text-[1.12rem] leading-[1.6] text-[#2e2e4f]">
+            Comparer permet simplement de voir s’il existe aujourd’hui une couverture mieux adaptée à votre budget et à
+            vos besoins.
+          </p>
           <a
             href="#devis"
-            className="inline-flex min-h-[64px] w-full max-w-[420px] items-center justify-center rounded-[12px] bg-[#7c3aed] px-8 text-[1.35rem] font-bold text-white shadow-[0_14px_30px_-12px_rgba(124,58,237,0.75)] transition hover:bg-[#6d28d9]"
+            className="mt-6 inline-flex min-h-[64px] w-full max-w-[420px] items-center justify-center rounded-[12px] bg-[#7c3aed] px-8 text-[1.35rem] font-bold text-white shadow-[0_14px_30px_-12px_rgba(124,58,237,0.75)] transition hover:bg-[#6d28d9]"
           >
             Comparer mon tarif
           </a>
-          <p className="mt-4 max-w-[560px] text-[1.05rem] leading-[1.55] text-[#444]">
-            Quelques minutes suffisent pour vérifier si votre mutuelle est encore adaptée à votre âge et à vos besoins.
-          </p>
         </div>
       </section>
 
