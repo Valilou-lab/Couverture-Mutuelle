@@ -451,12 +451,6 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
               </li>
             ))}
           </ul>
-          <p className="border-t border-[#bdbdbd] bg-[#f6f6f6] px-5 py-4 text-center text-[1rem] leading-[1.6] text-[#444]">
-            Couverture Mutuelle n’est pas un assureur&nbsp;: nous vous mettons en relation avec des courtiers qui comparent
-            les offres pour vous.
-            <br />
-            Site édité par VALEADATA SL (nom commercial&nbsp;: Couverture Mutuelle).
-          </p>
         </div>
 
         {REVIEWS.length > 0 ? (
