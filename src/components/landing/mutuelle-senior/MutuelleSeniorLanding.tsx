@@ -484,6 +484,16 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
         ) : null}
       </section>
 
+      {/* CTA final */}
+      <div className="flex justify-center px-4 pt-12">
+        <a
+          href="#devis"
+          className="inline-flex min-h-[68px] w-full max-w-[460px] items-center justify-center whitespace-nowrap rounded-[12px] bg-[#7c3aed] px-5 text-center text-[1.2rem] font-bold uppercase tracking-[0.02em] sm:px-8 sm:text-[1.4rem] text-white shadow-[0_14px_30px_-12px_rgba(124,58,237,0.75)] transition hover:bg-[#6d28d9]"
+        >
+          Je compare maintenant
+        </a>
+      </div>
+
       <LightFooter />
     </div>
   );
