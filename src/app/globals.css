@@ -815,3 +815,9 @@ body {
     margin-bottom: 3rem;
   }
 }
+
+@media (min-width: 1024px) {
+  .lp-mutuelle-senior .form-leader .form-step-enter .leader-title + [role="group"] {
+    margin-top: 3rem;
+  }
+}

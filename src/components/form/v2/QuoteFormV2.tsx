@@ -13,7 +13,6 @@ import {
   PROFESSIONAL_STATUSES,
   initialFormData,
   type CareNeedId,
-  type CivilityId,
   type CoveredPersonId,
   type ProfessionalStatusId,
   type FormStepId,
@@ -78,54 +77,24 @@ import { StepEligiblePartnersV2 } from "./StepEligiblePartnersV2";
 import { StepPhoneVerifyV2 } from "./StepPhoneVerifyV2";
 import { StepConfirmationV2 } from "./StepConfirmationV2";
 import {
-  FemaleIcon,
   LeaderChoiceStep,
   LeaderIdentityStep,
-  MaleIcon,
 } from "./leader/LeaderSteps";
 
 const ADVANCE_DELAY_MS = 320;
 
-/* `/mutuelle-senior` (leader skin) question content. */
-const LEADER_REGIMES = [
-  { id: "general", label: "Général" },
-  { id: "tns", label: "Travailleur Non Salarié" },
-  { id: "autre", label: "Autres régimes ..." },
-] as const;
-const LEADER_COVERED: { id: CoveredPersonId; label: string }[] = [
-  { id: "moi", label: "Moi" },
-  { id: "moi-conjoint", label: "Conjoint(e) et moi" },
-  { id: "moi-enfants", label: "Mes enfant(s) et moi" },
-  { id: "moi-conjoint-enfants", label: "Conjoint(e), enfant(s) et moi" },
+/* `/mutuelle-senior` (leader skin): same questions/texts as the default V2 form. */
+const LEADER_COVERED_ORDER: CoveredPersonId[] = [
+  "moi",
+  "moi-conjoint",
+  "moi-enfants",
+  "moi-conjoint-enfants",
 ];
-const LEADER_LEVELS = [
-  { id: "economique", label: "Économique" },
-  { id: "moyen", label: "Moyen" },
-  { id: "maximum", label: "Maximum" },
-] as const;
-type LeaderNeedStep = "needSoins" | "needHospi" | "needOptique" | "needDentaire";
-const LEADER_NEEDS: Record<
-  LeaderNeedStep,
-  { title: string; care: CareNeedId }
-> = {
-  needSoins: {
-    title: "Quels sont vos besoins en soins médicaux ?",
-    care: "soins-courants",
-  },
-  needHospi: {
-    title: "Quels sont vos besoins en hospitalisation ?",
-    care: "hospitalisation",
-  },
-  needOptique: { title: "Quels sont vos besoins en optique ?", care: "optique" },
-  needDentaire: {
-    title: "Quels sont vos besoins en dentaire ?",
-    care: "dentaire",
-  },
-};
-const LEADER_NEED_STEPS = Object.keys(LEADER_NEEDS) as LeaderNeedStep[];
-function isLeaderNeedStep(step: V2StepId): step is LeaderNeedStep {
-  return (LEADER_NEED_STEPS as string[]).includes(step);
-}
+const LEADER_COVERED = LEADER_COVERED_ORDER.map((id) => ({
+  id,
+  label: COVERED_PERSONS.find((person) => person.id === id)!.label,
+}));
+
 const ELIGIBILITY_ERROR =
   "Impossible de vérifier vos offres pour le moment. Merci de réessayer.";
 
@@ -220,11 +189,6 @@ export function QuoteFormV2({
   const [acquireError, setAcquireError] = useState(false);
   const [phoneProofReady, setPhoneProofReady] = useState(false);
   const [resendCooldownSec, setResendCooldownSec] = useState(0);
-  /** Leader skin only — régime is asked but not sent (no Vertikl field). */
-  const [leaderRegime, setLeaderRegime] = useState("");
-  const [leaderNeedLevels, setLeaderNeedLevels] = useState<
-    Partial<Record<LeaderNeedStep, string>>
-  >({});
 
   const questionStepIndex = questionSteps.indexOf(step);
   const showProgress = questionStepIndex >= 0;
@@ -802,73 +766,9 @@ export function QuoteFormV2({
 
   const leaderContent = leaderSkin ? (
     <>
-      {step === "regime" ? (
-        <LeaderChoiceStep
-          title="Quel est votre régime de sécurité sociale ?"
-          subtitle="Indiquez votre régime de sécurité sociale"
-          options={LEADER_REGIMES}
-          selectedId={leaderRegime}
-          disabled={isAdvancing}
-          onSelect={(id) => {
-            setLeaderRegime(id);
-            selectAndAdvance({}, "regime");
-          }}
-        />
-      ) : null}
-      {step === "coveredPersons" ? (
-        <LeaderChoiceStep
-          title="Qui souhaitez-vous assurer ?"
-          subtitle="Sélectionnez le profil qui vous correspond"
-          options={LEADER_COVERED}
-          selectedId={data.coveredPersons}
-          disabled={isAdvancing}
-          error={errors.coveredPersons}
-          onSelect={(id) =>
-            selectAndAdvance(
-              { coveredPersons: id as CoveredPersonId, spouseBirthDate: "" },
-              "coveredPersons",
-            )
-          }
-        />
-      ) : null}
-      {isLeaderNeedStep(step) ? (
-        <LeaderChoiceStep
-          title={LEADER_NEEDS[step].title}
-          subtitle="Indiquez le niveau de remboursement souhaité"
-          options={LEADER_LEVELS}
-          selectedId={leaderNeedLevels[step]}
-          disabled={isAdvancing}
-          onSelect={(level) => {
-            const levels = { ...leaderNeedLevels, [step]: level };
-            setLeaderNeedLevels(levels);
-            // « Maximum » → Vertikl `priority_care` for that post.
-            const careNeeds = LEADER_NEED_STEPS.filter(
-              (key) => levels[key] === "maximum",
-            ).map((key) => LEADER_NEEDS[key].care);
-            selectAndAdvance({ careNeeds }, step);
-          }}
-        />
-      ) : null}
-      {step === "civility" ? (
-        <LeaderChoiceStep
-          title="Vous êtes..."
-          subtitle="Choisissez votre civilité"
-          tiles
-          options={[
-            { id: "m", label: "Un homme", icon: <MaleIcon /> },
-            { id: "mme", label: "Une femme", icon: <FemaleIcon /> },
-          ]}
-          selectedId={data.civility}
-          disabled={isAdvancing}
-          onSelect={(id) =>
-            selectAndAdvance({ civility: id as CivilityId }, "civility")
-          }
-        />
-      ) : null}
       {step === "currentMutualTariff" ? (
         <LeaderChoiceStep
-          title="Avez-vous déjà une mutuelle ?"
-          subtitle="Indiquez si vous êtes couvert(e) aujourd’hui"
+          title="Êtes-vous couvert(e) par une mutuelle ?"
           options={[
             { id: "oui", label: "Oui" },
             { id: "non", label: "Non" },
@@ -884,10 +784,32 @@ export function QuoteFormV2({
           }
         />
       ) : null}
+      {step === "coveredPersons" ? (
+        <LeaderChoiceStep
+          title={coveredPersonsTitle}
+          options={LEADER_COVERED}
+          selectedId={data.coveredPersons}
+          disabled={isAdvancing}
+          error={errors.coveredPersons}
+          onSelect={(id) =>
+            selectAndAdvance(
+              {
+                coveredPersons: id as CoveredPersonId,
+                spouseBirthDate: COVERED_PERSONS.find(
+                  (item) => item.id === id,
+                )?.needsSpouseDob
+                  ? data.spouseBirthDate
+                  : "",
+              },
+              "coveredPersons",
+            )
+          }
+        />
+      ) : null}
       {step === "professionalStatus" ? (
         <LeaderChoiceStep
-          title="Quelle est votre situation professionnelle ?"
-          subtitle="Sélectionnez la situation qui vous correspond"
+          title="Quelle est votre profession ?"
+          subtitle="Votre profession nous aide à vous proposer des offres plus adaptées."
           options={PROFESSIONAL_STATUSES}
           selectedId={data.professionalStatus}
           disabled={isAdvancing}
@@ -915,11 +837,8 @@ export function QuoteFormV2({
   /** Steps the leader skin draws itself (the rest reuse the V2 components). */
   const leaderOwnsStep =
     leaderSkin &&
-    (step === "regime" ||
+    (step === "currentMutualTariff" ||
       step === "coveredPersons" ||
-      isLeaderNeedStep(step) ||
-      step === "civility" ||
-      step === "currentMutualTariff" ||
       step === "professionalStatus" ||
       step === "identity");
 
@@ -1151,7 +1070,7 @@ export function QuoteFormV2({
                 className="absolute left-1.5 top-1.5 z-20 sm:left-2.5 sm:top-2"
               />
             ) : null}
-            {showProgress && !leaderSkin ? (
+            {showProgress ? (
               <ProgressBar
                 current={progressCurrent}
                 total={questionSteps.length}

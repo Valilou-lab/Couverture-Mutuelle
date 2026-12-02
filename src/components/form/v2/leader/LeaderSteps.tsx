@@ -30,7 +30,7 @@ export function LeaderChoiceStep({
   onSelect,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   options: readonly LeaderOption[];
   selectedId?: string;
   disabled?: boolean;
@@ -42,7 +42,7 @@ export function LeaderChoiceStep({
   return (
     <div className="pb-2">
       <h2 className={LEADER_TITLE}>{title}</h2>
-      <p className={LEADER_SUBTITLE}>{subtitle}</p>
+      {subtitle ? <p className={LEADER_SUBTITLE}>{subtitle}</p> : null}
       <div
         role="group"
         aria-label={title}
@@ -79,35 +79,6 @@ export function LeaderChoiceStep({
   );
 }
 
-export function MaleIcon() {
-  return (
-    <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden>
-      <circle cx="26" cy="38" r="15" stroke="currentColor" strokeWidth="6" />
-      <path
-        d="M37 27 52 12M38 12h14v14"
-        stroke="currentColor"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-export function FemaleIcon() {
-  return (
-    <svg viewBox="0 0 64 64" className="h-14 w-14" fill="none" aria-hidden>
-      <circle cx="32" cy="22" r="15" stroke="currentColor" strokeWidth="6" />
-      <path
-        d="M32 37v22M22 49h20"
-        stroke="currentColor"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 const INPUT =
   "block w-full rounded-[4px] border border-[#ced4da] bg-white px-3 py-[0.55rem] text-[1rem] text-[#212529] outline-none focus:border-[#a78bfa] focus:shadow-[0_0_0_0.2rem_rgba(124,58,237,0.25)]";
 const LABEL = "mb-1 block text-left text-[1rem] text-[#212529]";
@@ -134,32 +105,11 @@ export function LeaderIdentityStep({
         onNext();
       }}
     >
-      <h2 className={LEADER_TITLE}>Quel est votre nom et votre prénom ?</h2>
-      <p className={LEADER_SUBTITLE}>
-        Pour un accompagnement adapté à votre demande
-      </p>
+      <h2 className={LEADER_TITLE}>Comment vous appelez-vous&nbsp;?</h2>
       <div className="mx-auto mt-6 grid max-w-[420px] gap-2">
         <div>
-          <label htmlFor="leader-lastName" className={LABEL}>
-            Nom*
-          </label>
-          <input
-            id="leader-lastName"
-            autoComplete="family-name"
-            value={data.lastName}
-            disabled={disabled}
-            onChange={(event) => onPatch({ lastName: event.target.value })}
-            className={INPUT}
-          />
-          {errors.lastName ? (
-            <p className="mt-1 text-[0.9rem] text-red-600" role="alert">
-              {errors.lastName}
-            </p>
-          ) : null}
-        </div>
-        <div>
           <label htmlFor="leader-firstName" className={LABEL}>
-            Prénom*
+            Prénom
           </label>
           <input
             id="leader-firstName"
@@ -175,12 +125,30 @@ export function LeaderIdentityStep({
             </p>
           ) : null}
         </div>
+        <div>
+          <label htmlFor="leader-lastName" className={LABEL}>
+            Nom
+          </label>
+          <input
+            id="leader-lastName"
+            autoComplete="family-name"
+            value={data.lastName}
+            disabled={disabled}
+            onChange={(event) => onPatch({ lastName: event.target.value })}
+            className={INPUT}
+          />
+          {errors.lastName ? (
+            <p className="mt-1 text-[0.9rem] text-red-600" role="alert">
+              {errors.lastName}
+            </p>
+          ) : null}
+        </div>
         <button
           type="submit"
           disabled={disabled}
           className={`${LEADER_BUTTON} mx-auto mt-3 w-[64%] max-w-[240px]`}
         >
-          Suivant
+          Continuer
         </button>
       </div>
     </form>
