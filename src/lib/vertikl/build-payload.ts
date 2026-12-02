@@ -44,6 +44,35 @@ export function normalizeConsentLandingPageUrl(raw: string): string {
   }
 }
 
+const UTM_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+] as const;
+
+/**
+ * Landing page address with the first-touch utm_* parameters only, for
+ * Vertikl `consent_landing_page_url` (where Vertikl shows the UTMs).
+ * Never includes fbclid, gclid or any other id. Undefined when no page URL.
+ */
+export function buildUtmLandingPageUrl(
+  meta: LeadSubmissionMeta | undefined,
+): string | undefined {
+  const base = normalizeConsentLandingPageUrl(
+    meta?.landingPageUrl?.trim() || meta?.consentLandingPageUrl?.trim() || "",
+  );
+  if (!base) return undefined;
+  const params = new URLSearchParams();
+  for (const key of UTM_KEYS) {
+    const value = meta?.acquisition?.[key]?.trim();
+    if (value) params.set(key, value.slice(0, 200));
+  }
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}
+
 export function buildVertiklFields(
   input: BuildVertiklFieldsInput,
 ): VertiklLeadFields {

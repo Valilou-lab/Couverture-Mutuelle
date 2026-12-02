@@ -94,6 +94,11 @@ export type VertiklLeadFields = {
   health_insurance_goal?: VertiklHealthInsuranceGoal[];
   /** Optional — savings calculator only. */
   time_insured?: VertiklTimeInsured;
+  /**
+   * Optional — landing page address + utm_* only (no fbclid / gclid / ids).
+   * This is where Vertikl shows the Meta UTMs of each lead.
+   */
+  consent_landing_page_url?: string;
 };
 
 export type VertiklLeadPayload = {
