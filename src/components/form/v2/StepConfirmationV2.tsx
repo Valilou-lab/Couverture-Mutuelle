@@ -50,6 +50,11 @@ type ConfirmationBroker = {
 type Props = {
   firstName: string;
   partners: EligiblePartner[];
+  /**
+   * Show « décrochez, même si le numéro est inconnu » when no broker is known
+   * (used by /merci for Meta instant-form leads). Off by default: no change in the form.
+   */
+  showPickupHintWithoutBroker?: boolean;
 };
 
 function fireConfirmationConfetti() {
@@ -180,7 +185,11 @@ function BrokerLogo({
 /**
  * V2 confirmation — personalized success screen with broker callback cards.
  */
-export function StepConfirmationV2({ firstName, partners }: Props) {
+export function StepConfirmationV2({
+  firstName,
+  partners,
+  showPickupHintWithoutBroker = false,
+}: Props) {
   const [questionsOpen, setQuestionsOpen] = useState(false);
   const displayName = formatFirstName(firstName);
 
@@ -257,6 +266,15 @@ export function StepConfirmationV2({ firstName, partners }: Props) {
                 : "Un conseiller vous appelle dans quelques minutes."}
             </p>
           </div>
+
+          {brokerCount === 0 && showPickupHintWithoutBroker ? (
+            <p className="mt-3 text-[0.9rem] font-medium leading-snug text-white/95">
+              Gardez votre téléphone à portée de main et{" "}
+              <strong className="font-extrabold">
+                décrochez, même si le numéro est inconnu.
+              </strong>
+            </p>
+          ) : null}
 
           {brokerCount === 1 ? (
             <div className="mt-4">
