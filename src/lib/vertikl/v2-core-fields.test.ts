@@ -180,6 +180,16 @@ describe("buildUtmLandingPageUrl", () => {
     );
   });
 
+  it("ignores non-string values from the request body", () => {
+    assert.equal(
+      buildUtmLandingPageUrl({
+        landingPageUrl: "https://www.couverturemutuelle.fr/",
+        acquisition: { utm_source: 42, utm_content: "a07" } as never,
+      }),
+      "https://www.couverturemutuelle.fr/?utm_content=a07",
+    );
+  });
+
   it("returns undefined without any page URL", () => {
     assert.equal(buildUtmLandingPageUrl(undefined), undefined);
   });

@@ -34,6 +34,10 @@ export type EligibilityRequestPayload = {
   city: string;
   phone: string;
   email: string;
+  /** First-touch page + acquisition, to send the landing URL with UTMs. */
+  landingPageUrl?: string;
+  consentLandingPageUrl?: string;
+  acquisition?: Record<string, string | undefined>;
 };
 
 export type EligibilityClientResult = {

@@ -11,6 +11,7 @@ import {
 } from "@/lib/phone-verify-proof";
 import { createV2EligibilityToken } from "@/lib/v2/eligibility-token";
 import { mapVertiklBuyerToDisplay } from "@/lib/v2/vertikl-buyer-map";
+import { buildUtmLandingPageUrl } from "@/lib/vertikl/build-payload";
 import {
   buildVertiklRuntimeDiag,
   storePrecheckFieldsSnapshot,
@@ -41,6 +42,9 @@ type EligibilityBody = {
   professionalStatus?: unknown;
   alreadyInsured?: unknown;
   healthInsuranceGoal?: unknown;
+  landingPageUrl?: unknown;
+  consentLandingPageUrl?: unknown;
+  acquisition?: unknown;
 };
 
 /**
@@ -178,8 +182,27 @@ export async function POST(request: NextRequest) {
       typeof body.alreadyInsured === "string" ? body.alreadyInsured : "",
   };
 
+  // Landing URL + utm_* only (no fbclid / gclid / ids), identical to acquire.
+  const utmLandingPageUrl = buildUtmLandingPageUrl({
+    landingPageUrl:
+      typeof body.landingPageUrl === "string"
+        ? body.landingPageUrl.slice(0, 2000)
+        : undefined,
+    consentLandingPageUrl:
+      typeof body.consentLandingPageUrl === "string"
+        ? body.consentLandingPageUrl.slice(0, 2000)
+        : undefined,
+    acquisition:
+      body.acquisition && typeof body.acquisition === "object"
+        ? (body.acquisition as Record<string, string>)
+        : undefined,
+  });
+  const precheckFields = utmLandingPageUrl
+    ? { ...fields, consent_landing_page_url: utmLandingPageUrl }
+    : fields;
+
   const precheck = await runVertiklPrecheck({
-    fields,
+    fields: precheckFields,
     idempotencyKey: randomUUID(),
   });
 
@@ -231,7 +254,7 @@ export async function POST(request: NextRequest) {
   // Also embedded in the eligibility token for Vercel serverless compare.
   const precheckFieldsSnap = storePrecheckFieldsSnapshot(
     precheck.precheckId,
-    fields as Record<string, unknown>,
+    precheckFields as Record<string, unknown>,
   );
   const runtime = buildVertiklRuntimeDiag({
     campaignId: V2_VERTIKL_CAMPAIGN_ID,
