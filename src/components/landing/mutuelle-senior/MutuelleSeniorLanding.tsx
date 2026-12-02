@@ -360,11 +360,11 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
       {/* FAQ — design volontairement classique pour la cible senior */}
       <section className="px-4 pt-12 lg:px-8">
         <h2 className={H2}>Les questions que vous vous posez avant de changer de mutuelle</h2>
-        <div className="mx-auto mt-8 grid max-w-[1100px] gap-6">
+        <div className="mx-auto mt-8 grid max-w-[1100px] gap-10">
           {FAQ.map((item) => (
-            <div key={item.question} className="rounded-[2px] border border-[#cfcfcf] bg-[#f4f4f4] px-5 py-6 sm:px-8 sm:py-7">
+            <div key={item.question}>
               <h3 className="text-[1.4rem] font-bold leading-[1.35] text-[#2e1065] sm:text-[1.55rem]">{item.question}</h3>
-              <div className="mt-3 grid gap-3 text-[1.12rem] leading-[1.75] text-[#222] sm:text-[1.15rem] [&_strong]:text-[#2e1065]">
+              <div className="mt-3 grid gap-3 rounded-[2px] border border-[#cfcfcf] bg-[#f4f4f4] px-5 py-6 text-[1.12rem] leading-[1.75] text-[#222] sm:px-8 sm:py-7 sm:text-[1.15rem] [&_strong]:text-[#2e1065]">
                 {item.answer}
               </div>
             </div>
