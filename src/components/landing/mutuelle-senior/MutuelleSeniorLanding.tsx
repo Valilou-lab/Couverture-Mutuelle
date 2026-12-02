@@ -90,23 +90,81 @@ const PRICES_2026 = [
   { age: "66 ans et +", price: "147" },
 ] as const;
 
-const FAQ = [
+/** « Les questions que vous vous posez avant de changer de mutuelle » — classic, high-trust layout. */
+const FAQ: { question: string; answer: ReactNode }[] = [
   {
-    question: "A qui s’adresse la mutuelle senior ?",
-    answer:
-      "La mutuelle senior s’adresse surtout aux personnes de 55 ans et plus qui cherchent une complémentaire santé adaptée à leurs besoins. Elle peut aussi convenir à une personne plus jeune ayant des besoins de santé particuliers.",
+    question: "Est-ce que je serai vraiment bien remboursé(e) ?",
+    answer: (
+      <>
+        <p>
+          Une bonne mutuelle n’est pas celle qui vous promet le plus de garanties, mais celle qui{" "}
+          <strong>rembourse bien ce qui compte réellement pour vous</strong>.
+        </p>
+        <p>
+          Dentaire, hospitalisation, optique, spécialistes : indiquez au conseiller vos dépenses prioritaires afin qu’il
+          recherche une couverture adaptée.
+        </p>
+        <p>
+          L’objectif : <strong>être mieux protégé sur vos vrais besoins</strong>, sans payer chaque mois pour des
+          garanties que vous utilisez peu ou jamais.
+        </p>
+      </>
+    ),
   },
   {
-    question: "Pourquoi prendre une mutuelle senior ?",
-    answer:
-      "Avec l’âge, les besoins de soins augmentent. Une mutuelle senior réduit votre reste à charge et vous donne une couverture adaptée à votre âge, pour préserver votre santé et votre tranquillité d’esprit.",
+    question: "Est-ce que je vais perdre mes avantages si je change de mutuelle ?",
+    answer: (
+      <>
+        <p>
+          Votre fidélité <strong>ne garantit pas automatiquement</strong> un meilleur tarif ou de meilleurs
+          remboursements.
+        </p>
+        <p>
+          Au fil des années, votre cotisation peut augmenter alors que votre contrat n’est plus forcément le plus
+          intéressant pour votre situation.
+        </p>
+        <p>
+          Après la première année d’un contrat individuel éligible à la résiliation infra-annuelle, il est possible de{" "}
+          <strong>changer sans attendre l’échéance annuelle</strong>.
+        </p>
+        <p>
+          Comparer régulièrement permet surtout de protéger votre pouvoir d’achat et de vérifier que votre argent est
+          toujours dépensé au bon endroit.
+        </p>
+      </>
+    ),
   },
   {
-    question: "Comment savoir combien notre mutuelle nous rembourse ?",
-    answer:
-      "Reportez-vous au tableau de garanties fourni par votre mutuelle. Il détaille la prise en charge de chaque dépense de santé et indique le taux de remboursement ou le forfait dont vous bénéficiez.",
+    question: "Pourquoi garder une mutuelle après 55 ans ?",
+    answer: (
+      <>
+        <p>
+          Avec l’âge, certaines dépenses deviennent plus fréquentes ou plus coûteuses : hospitalisation, dentaire,
+          optique, spécialistes ou dépassements d’honoraires.
+        </p>
+        <p>
+          La complémentaire santé reste donc un élément important pour{" "}
+          <strong>limiter ce qui reste réellement à votre charge</strong>.
+        </p>
+        <div className="my-5 border border-[#bdbdbd] bg-white px-5 py-4">
+          <p className="text-[1.25rem] font-bold leading-[1.4] text-[#2e1065]">
+            96,6 % des Français sont couverts par une complémentaire santé.
+          </p>
+          <p className="mt-1 text-[0.9rem] text-[#666]">
+            Donnée officielle DREES publiée en 2026, portant sur l’année 2023.
+          </p>
+          <p className="mt-3 text-[1.1rem] font-bold leading-[1.5] text-[#2e1065]">
+            91 % des retraités sont couverts par un contrat individuel.
+          </p>
+        </div>
+        <p>
+          Le vrai enjeu n’est donc pas seulement d’avoir une mutuelle : c’est de{" "}
+          <strong>vérifier qu’elle est encore adaptée à vos besoins et à votre budget</strong>.
+        </p>
+      </>
+    ),
   },
-] as const;
+];
 
 const TRUST = [
   { title: "100 % gratuit", text: "Le comparatif ne vous coûte rien." },
@@ -295,23 +353,16 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="px-4 pt-10 lg:px-8">
-        <h2 className={H2}>Questions fréquentes</h2>
-        <div className="mx-auto mt-8 grid max-w-[1300px] gap-5 lg:grid-cols-2">
-          {FAQ.map((item, index) => (
-            <div
-              key={item.question}
-              className={`rounded-[18px] bg-[#f3f1fb] px-6 py-6 lg:px-10${
-                index === FAQ.length - 1 ? " lg:col-span-2" : ""
-              }`}
-            >
-              <h3 className="text-[1.15rem] font-bold leading-[1.3] text-[#2e1065]">
-                {item.question}
-              </h3>
-              <p className="mt-1 text-[1.05rem] leading-[1.45] text-[#212529]">
+      {/* FAQ — design volontairement classique pour la cible senior */}
+      <section className="px-4 pt-12 lg:px-8">
+        <h2 className={H2}>Les questions que vous vous posez avant de changer de mutuelle</h2>
+        <div className="mx-auto mt-8 grid max-w-[1100px] gap-6">
+          {FAQ.map((item) => (
+            <div key={item.question} className="rounded-[2px] border border-[#cfcfcf] bg-[#f4f4f4] px-5 py-6 sm:px-8 sm:py-7">
+              <h3 className="text-[1.4rem] font-bold leading-[1.35] text-[#2e1065] sm:text-[1.55rem]">{item.question}</h3>
+              <div className="mt-3 grid gap-3 text-[1.12rem] leading-[1.75] text-[#222] sm:text-[1.15rem] [&_strong]:text-[#2e1065]">
                 {item.answer}
-              </p>
+              </div>
             </div>
           ))}
         </div>
