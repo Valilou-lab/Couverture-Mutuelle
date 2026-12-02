@@ -299,7 +299,7 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
             className="block h-[78px] w-auto lg:h-[76px]"
           />
           <h1 className="text-center text-[1.95rem] font-bold uppercase leading-[1.3] text-[#3b0764] lg:text-[1.95rem] lg:leading-[1.25]">
-            Mutuelle senior : prenez soin de votre santé en toute sérénité
+            Mutuelle senior : bien protégé, au juste prix
           </h1>
         </div>
       </header>
