@@ -64,6 +64,8 @@ export type V2FormVariantOptions = {
   askAgeInsteadOfBirthDate?: boolean;
   /** `/reste-a-charge` — care priorities first (acquire extra `priority_care`). */
   askCareNeedsFirst?: boolean;
+  /** `/mutuelle-senior` — same questions, competitor-style look (UI only). */
+  leaderSkin?: boolean;
 };
 
 /** Default `/devis` questions (progress bar) — email then phone, separate. */

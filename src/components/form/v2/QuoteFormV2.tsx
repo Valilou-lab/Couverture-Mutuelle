@@ -10,9 +10,11 @@ import {
 import Link from "next/link";
 import {
   COVERED_PERSONS,
+  PROFESSIONAL_STATUSES,
   initialFormData,
   type CareNeedId,
   type CoveredPersonId,
+  type ProfessionalStatusId,
   type FormStepId,
   type QuoteFormData,
 } from "@/components/form/types";
@@ -74,8 +76,25 @@ import { StepSearchingV2 } from "./StepSearchingV2";
 import { StepEligiblePartnersV2 } from "./StepEligiblePartnersV2";
 import { StepPhoneVerifyV2 } from "./StepPhoneVerifyV2";
 import { StepConfirmationV2 } from "./StepConfirmationV2";
+import {
+  LeaderChoiceStep,
+  LeaderIdentityStep,
+} from "./leader/LeaderSteps";
 
 const ADVANCE_DELAY_MS = 320;
+
+/* `/mutuelle-senior` (leader skin): same questions/texts as the default V2 form. */
+const LEADER_COVERED_ORDER: CoveredPersonId[] = [
+  "moi",
+  "moi-conjoint",
+  "moi-enfants",
+  "moi-conjoint-enfants",
+];
+const LEADER_COVERED = LEADER_COVERED_ORDER.map((id) => ({
+  id,
+  label: COVERED_PERSONS.find((person) => person.id === id)!.label,
+}));
+
 const ELIGIBILITY_ERROR =
   "Impossible de vérifier vos offres pour le moment. Merci de réessayer.";
 
@@ -123,14 +142,15 @@ export function QuoteFormV2({
   onStepChange,
   askAgeInsteadOfBirthDate = false,
   askCareNeedsFirst = false,
+  leaderSkin = false,
   consentVariant = "senior",
   coveredPersonsTitle = "Qui doit être assuré ?",
   careNeedsTitle = "Sur quels soins voulez-vous être mieux remboursé(e)\u00a0?",
   durationLabel,
 }: QuoteFormV2Props = {}) {
   const variantOptions = useMemo<V2FormVariantOptions>(
-    () => ({ askAgeInsteadOfBirthDate, askCareNeedsFirst }),
-    [askAgeInsteadOfBirthDate, askCareNeedsFirst],
+    () => ({ askAgeInsteadOfBirthDate, askCareNeedsFirst, leaderSkin }),
+    [askAgeInsteadOfBirthDate, askCareNeedsFirst, leaderSkin],
   );
   const questionSteps = useMemo(
     () => getV2QuestionSteps(variantOptions),
@@ -289,7 +309,7 @@ export function QuoteFormV2({
     setErrors({});
     const idx = questionSteps.indexOf("birthAndPostal");
     if (idx >= 0) trackTikTokFormStepCompleted(idx + 1, "birthAndPostal");
-    advanceAfterDelay("identity");
+    advanceAfterDelay(questionSteps[idx + 1] ?? "identity");
   }, [
     advanceAfterDelay,
     askAgeInsteadOfBirthDate,
@@ -306,8 +326,9 @@ export function QuoteFormV2({
       return;
     }
     setErrors({});
-    advanceAfterDelay("email");
-  }, [advanceAfterDelay, data, isAdvancing]);
+    const idx = questionSteps.indexOf("identity");
+    advanceAfterDelay(questionSteps[idx + 1] ?? "email");
+  }, [advanceAfterDelay, data, isAdvancing, questionSteps]);
 
   const goNextFromEmail = useCallback(() => {
     if (isAdvancing) return;
@@ -743,7 +764,89 @@ export function QuoteFormV2({
     [patch],
   );
 
-  const stepContent = (
+  const leaderContent = leaderSkin ? (
+    <>
+      {step === "currentMutualTariff" ? (
+        <LeaderChoiceStep
+          title="Êtes-vous couvert(e) par une mutuelle ?"
+          options={[
+            { id: "oui", label: "Oui" },
+            { id: "non", label: "Non" },
+          ]}
+          selectedId={data.alreadyInsured}
+          disabled={isAdvancing}
+          error={errors.alreadyInsured}
+          onSelect={(id) =>
+            selectAndAdvance(
+              { alreadyInsured: id as "oui" | "non" },
+              "currentMutualTariff",
+            )
+          }
+        />
+      ) : null}
+      {step === "coveredPersons" ? (
+        <LeaderChoiceStep
+          title={coveredPersonsTitle}
+          options={LEADER_COVERED}
+          selectedId={data.coveredPersons}
+          disabled={isAdvancing}
+          error={errors.coveredPersons}
+          onSelect={(id) =>
+            selectAndAdvance(
+              {
+                coveredPersons: id as CoveredPersonId,
+                spouseBirthDate: COVERED_PERSONS.find(
+                  (item) => item.id === id,
+                )?.needsSpouseDob
+                  ? data.spouseBirthDate
+                  : "",
+              },
+              "coveredPersons",
+            )
+          }
+        />
+      ) : null}
+      {step === "professionalStatus" ? (
+        <LeaderChoiceStep
+          title="Quelle est votre profession ?"
+          subtitle="Votre profession nous aide à vous proposer des offres plus adaptées."
+          options={PROFESSIONAL_STATUSES}
+          selectedId={data.professionalStatus}
+          disabled={isAdvancing}
+          error={errors.professionalStatus}
+          onSelect={(id) =>
+            selectAndAdvance(
+              { professionalStatus: id as ProfessionalStatusId },
+              "professionalStatus",
+            )
+          }
+        />
+      ) : null}
+      {step === "identity" ? (
+        <LeaderIdentityStep
+          data={data}
+          errors={errors}
+          disabled={isAdvancing}
+          onPatch={patch}
+          onNext={goNextFromIdentity}
+        />
+      ) : null}
+    </>
+  ) : null;
+
+  /** Steps the leader skin draws itself (the rest reuse the V2 components). */
+  const leaderOwnsStep =
+    leaderSkin &&
+    (step === "currentMutualTariff" ||
+      step === "coveredPersons" ||
+      step === "professionalStatus" ||
+      step === "identity");
+
+  const stepContent = leaderOwnsStep ? (
+    <div key={step} className="form-step-enter">
+      {leaderContent}
+    </div>
+  ) : (
     <div key={step} className="form-step-enter">
       {step === "careNeeds" ? (
         <StepCareNeeds
@@ -941,7 +1044,11 @@ export function QuoteFormV2({
         <div ref={formRootRef} className="w-full scroll-mt-24">
         <div
           id="formulaire-devis"
-          className="relative overflow-hidden rounded-[28px] border border-[#ddd6fe] bg-white shadow-[0_10px_30px_-18px_rgba(98,41,208,0.45)]"
+          className={
+            leaderSkin
+              ? "form-leader relative bg-white"
+              : "relative overflow-hidden rounded-[28px] border border-[#ddd6fe] bg-white shadow-[0_10px_30px_-18px_rgba(98,41,208,0.45)]"
+          }
         >
           <div
             className={`relative grid gap-4 px-4 pb-4 min-[760px]:px-7 min-[760px]:pb-5 ${
@@ -972,7 +1079,7 @@ export function QuoteFormV2({
             ) : null}
             {stepContent}
 
-            <p className="flex items-center justify-center gap-2 text-[0.95rem] text-zinc-600">
+            <p className="form-v2-no-call-note flex items-center justify-center gap-2 text-[0.95rem] text-zinc-600">
               <span
                 aria-hidden="true"
                 className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border border-emerald-600 bg-emerald-600 text-white"

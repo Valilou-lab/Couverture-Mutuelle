@@ -751,3 +751,61 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .consent-shake { animation: none; }
 }
+
+/* /mutuelle-senior — whole page (headings, texts, form, buttons) in Arial for the senior audience. */
+.lp-mutuelle-senior,
+.lp-mutuelle-senior *,
+.lp-mutuelle-senior #formulaire-devis
+  :is(*, .font-poppins, .font-manrope, .font-sans, .font-sora, .font-baloo, .font-nunito) {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Reused V2 steps (date/CP, e-mail, téléphone, SMS, partenaires) in the leader look. */
+.form-leader h2 {
+  color: #212529 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  font-size: 1.2rem !important;
+  line-height: 1.45 !important;
+}
+
+.form-leader :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: 4px !important;
+  border: 1px solid #ced4da !important;
+  box-shadow: none !important;
+}
+
+.form-leader :is(input, select, textarea):focus {
+  border-color: #a78bfa !important;
+  box-shadow: 0 0 0 0.2rem rgba(124, 58, 237, 0.25) !important;
+}
+
+.form-leader button.bg-brand,
+.form-leader button[class*="bg-[#9b4ff0]"] {
+  border-radius: 6px !important;
+  background: #7c3aed !important;
+  box-shadow: none !important;
+  font-weight: 400 !important;
+  text-transform: none !important;
+}
+
+/* /mutuelle-senior desktop: question across the card, answers on the right half (mascot on the left). */
+@media (min-width: 1024px) {
+  .lp-mutuelle-senior .form-leader .form-step-enter {
+    padding-left: 50%;
+  }
+
+  .lp-mutuelle-senior .form-leader .form-step-enter :is(.leader-title, .leader-subtitle) {
+    margin-left: -100%;
+  }
+
+  .lp-mutuelle-senior .form-leader .form-step-enter .leader-subtitle {
+    margin-bottom: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lp-mutuelle-senior .form-leader .form-step-enter .leader-title + [role="group"] {
+    margin-top: 3rem;
+  }
+}
