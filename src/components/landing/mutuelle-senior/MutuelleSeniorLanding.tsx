@@ -178,14 +178,39 @@ const FAQ: { question: string; answer: ReactNode }[] = [
   },
 ];
 
-const TRUST = [
-  { title: "100 % gratuit", text: "Le comparatif ne vous coûte rien." },
-  { title: "Sans engagement", text: "Vous restez libre de votre choix." },
+/** Classic « old-school » trust list — only facts that are true for this service. */
+const TRUST: { title: string; text: string }[] = [
   {
-    title: "Courtiers immatriculés à l’ORIAS",
-    text: "Des professionnels encadrés vous conseillent.",
+    title: "Service gratuit et sans engagement",
+    text: "Votre demande ne vous coûte rien et ne vous oblige jamais à souscrire.",
   },
-] as const;
+  {
+    title: "Personne ne vous appelle sans votre accord",
+    text: "Vous êtes recontacté uniquement si vous cochez la case de consentement.",
+  },
+  {
+    title: "Vous savez qui va vous contacter",
+    text: "Le nom des courtiers vous est affiché avant l’envoi de votre demande.",
+  },
+  {
+    title: "Des courtiers immatriculés à l’ORIAS",
+    text: "Des professionnels de l’assurance encadrés par la réglementation française.",
+  },
+  {
+    title: "Votre numéro vérifié par code SMS",
+    text: "Pour sécuriser votre demande et éviter les faux dossiers.",
+  },
+  {
+    title: "Votre accord peut être retiré à tout moment",
+    text: "Vous restez maître de vos informations personnelles.",
+  },
+];
+
+/**
+ * Real Google reviews only, copied verbatim from the Couverture Mutuelle Google listing.
+ * The block stays hidden while this list is empty. Never invent or edit a review.
+ */
+const REVIEWS: { name: string; date: string; rating: number; text: string }[] = [];
 
 const FOOTER_LINKS = [
   { href: "/mentions-legales", label: "Mentions légales" },
@@ -380,26 +405,64 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
         </div>
       </section>
 
-      {/* Réassurance (à la place des avis clients) */}
-      <section className="px-4 pt-6 lg:px-8">
-        <h2 className="text-center text-[1.9rem] font-bold text-[#2e1065]">
-          Pourquoi nous faire confiance
-        </h2>
-        <ul className="mx-auto mt-6 grid max-w-[940px] gap-5 sm:grid-cols-3">
-          {TRUST.map((item) => (
-            <li
-              key={item.title}
-              className="rounded-[6px] border border-[#e5e5e5] bg-white px-5 py-6 text-center"
-            >
-              <p className="text-[1.05rem] font-bold text-[#555]">
-                {item.title}
-              </p>
-              <p className="mt-2 text-[0.95rem] leading-[1.5] text-[#444]">
-                {item.text}
-              </p>
-            </li>
-          ))}
-        </ul>
+      {/* Pourquoi nous faire confiance — volontairement « à l’ancienne » */}
+      <section className="px-4 pt-14 lg:px-8">
+        <div className="mx-auto max-w-[1000px] border border-[#bdbdbd] bg-white">
+          <h2 className="border-b border-[#bdbdbd] bg-[#ececec] px-5 py-4 text-center text-[1.6rem] font-bold text-[#2e1065] sm:text-[1.8rem]">
+            Pourquoi nous faire confiance&nbsp;?
+          </h2>
+          <ul className="grid sm:grid-cols-2">
+            {TRUST.map((item, index) => (
+              <li
+                key={item.title}
+                className={`flex gap-4 border-[#d6d6d6] px-5 py-5 sm:px-7 ${index > 0 ? "border-t" : ""} ${
+                  index === 1 ? "sm:border-t-0" : ""
+                } ${index % 2 === 1 ? "sm:border-l" : ""}`}
+              >
+                <span
+                  aria-hidden
+                  className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#15803d] text-[1rem] font-bold text-white"
+                >
+                  ✓
+                </span>
+                <div>
+                  <p className="text-[1.2rem] font-bold leading-[1.35] text-[#2e1065]">{item.title}</p>
+                  <p className="mt-1 text-[1.08rem] leading-[1.6] text-[#333]">{item.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="border-t border-[#bdbdbd] bg-[#f6f6f6] px-5 py-4 text-center text-[1rem] leading-[1.6] text-[#444]">
+            Couverture Mutuelle n’est pas un assureur&nbsp;: nous vous mettons en relation avec des courtiers qui comparent
+            les offres pour vous.
+            <br />
+            Site édité par VALEADATA SL (nom commercial&nbsp;: Couverture Mutuelle).
+          </p>
+        </div>
+
+        {REVIEWS.length > 0 ? (
+          <div className="mx-auto mt-10 max-w-[1000px]">
+            <h3 className="text-center text-[1.5rem] font-bold text-[#2e1065]">Ce que disent nos utilisateurs</h3>
+            <ul className="mt-6 grid gap-5 md:grid-cols-3">
+              {REVIEWS.map((review) => (
+                <li key={review.name + review.date} className="border border-[#cfcfcf] bg-[#f9f9f9] px-5 py-5">
+                  <p className="text-[1.3rem] tracking-[0.1em] text-[#f5a623]" aria-label={`${review.rating} étoiles sur 5`}>
+                    {"★".repeat(review.rating)}
+                    <span className="text-[#cfcfcf]">{"★".repeat(5 - review.rating)}</span>
+                  </p>
+                  <p className="mt-2 text-[1.08rem] leading-[1.6] text-[#222]">« {review.text} »</p>
+                  <p className="mt-3 text-[1rem] font-bold text-[#2e1065]">
+                    {review.name} <span className="font-normal text-[#666]">— {review.date}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-center text-[0.9rem] text-[#666]">
+              Avis publiés par nos utilisateurs sur notre fiche Google. Ils ne font pas l’objet d’une procédure de contrôle
+              par Couverture Mutuelle.
+            </p>
+          </div>
+        ) : null}
       </section>
 
       <LightFooter />
