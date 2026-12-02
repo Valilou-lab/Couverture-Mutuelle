@@ -1,13 +1,5 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
 import { MutuelleSeniorLanding } from "@/components/landing/mutuelle-senior/MutuelleSeniorLanding";
-
-/* Page headings and copy in Montserrat; the form uses the system font stack. */
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-montserrat-ms",
-  display: "swap",
-});
 
 const TITLE = "Mutuelle senior : comparez gratuitement — Couverture Mutuelle";
 const DESCRIPTION =
@@ -23,7 +15,7 @@ export const metadata: Metadata = {
 export default function MutuelleSeniorPage() {
   return (
     <MutuelleSeniorLanding
-      className={`${montserrat.variable} lp-mutuelle-senior`}
+      className="lp-mutuelle-senior"
     />
   );
 }
