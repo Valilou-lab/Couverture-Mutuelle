@@ -210,7 +210,26 @@ const TRUST: { title: string; text: string }[] = [
  * Real Google reviews only, copied verbatim from the Couverture Mutuelle Google listing.
  * The block stays hidden while this list is empty. Never invent or edit a review.
  */
-const REVIEWS: { name: string; date: string; rating: number; text: string }[] = [];
+const REVIEWS: { name: string; date: string; rating: number; text: string }[] = [
+  {
+    name: "Florence J.",
+    date: "novembre 2026",
+    rating: 5,
+    text: "Ravie d'avoir trouvé ce comparateur, après la hausse de ma mutuelle, je passe de 92 € à 72 €, de plus j'ai échangé avec une personne très sympa et à l'écoute de mes problématiques et ça c'est considérable. Merci !!",
+  },
+  {
+    name: "Maher B.",
+    date: "novembre 2026",
+    rating: 5,
+    text: "rapide, j'ai économisé 24 euros / mois avec les mêmes garanties... Merci à Emma",
+  },
+  {
+    name: "Stf",
+    date: "novembre 2026",
+    rating: 5,
+    text: "Super sympa, très clair, vous pouvez faire votre comparatif ici",
+  },
+];
 
 const FOOTER_LINKS = [
   { href: "/mentions-legales", label: "Mentions légales" },
@@ -441,23 +460,29 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
         </div>
 
         {REVIEWS.length > 0 ? (
-          <div className="mx-auto mt-10 max-w-[1000px]">
-            <h3 className="text-center text-[1.5rem] font-bold text-[#2e1065]">Ce que disent nos utilisateurs</h3>
-            <ul className="mt-6 grid gap-5 md:grid-cols-3">
-              {REVIEWS.map((review) => (
-                <li key={review.name + review.date} className="border border-[#cfcfcf] bg-[#f9f9f9] px-5 py-5">
-                  <p className="text-[1.3rem] tracking-[0.1em] text-[#f5a623]" aria-label={`${review.rating} étoiles sur 5`}>
+          <div className="mx-auto mt-10 max-w-[1000px] border border-[#bdbdbd] bg-white">
+            <h3 className="border-b border-[#bdbdbd] bg-[#ececec] px-5 py-4 text-center text-[1.5rem] font-bold text-[#2e1065] sm:text-[1.6rem]">
+              Ce que disent nos utilisateurs
+            </h3>
+            <ul className="grid md:grid-cols-3">
+              {REVIEWS.map((review, index) => (
+                <li
+                  key={review.name}
+                  className={`flex flex-col border-[#d6d6d6] px-5 py-6 ${index > 0 ? "border-t md:border-l md:border-t-0" : ""}`}
+                >
+                  <p className="text-[1.35rem] leading-none tracking-[0.08em] text-[#f5a623]" aria-label={`${review.rating} étoiles sur 5`}>
                     {"★".repeat(review.rating)}
                     <span className="text-[#cfcfcf]">{"★".repeat(5 - review.rating)}</span>
                   </p>
-                  <p className="mt-2 text-[1.08rem] leading-[1.6] text-[#222]">« {review.text} »</p>
-                  <p className="mt-3 text-[1rem] font-bold text-[#2e1065]">
-                    {review.name} <span className="font-normal text-[#666]">— {review.date}</span>
+                  <p className="mt-3 flex-1 text-[1.08rem] italic leading-[1.6] text-[#222]">« {review.text} »</p>
+                  <p className="mt-4 border-t border-dotted border-[#bdbdbd] pt-3 text-[1rem] font-bold text-[#2e1065]">
+                    {review.name}
+                    <span className="block text-[0.92rem] font-normal text-[#666]">Avis Google — {review.date}</span>
                   </p>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-center text-[0.9rem] text-[#666]">
+            <p className="border-t border-[#bdbdbd] bg-[#f6f6f6] px-5 py-3 text-center text-[0.9rem] leading-[1.5] text-[#555]">
               Avis publiés par nos utilisateurs sur notre fiche Google. Ils ne font pas l’objet d’une procédure de contrôle
               par Couverture Mutuelle.
             </p>
