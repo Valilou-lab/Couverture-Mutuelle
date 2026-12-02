@@ -768,10 +768,6 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
 
-.form-leader .form-v2-no-call-note {
-  display: none;
-}
-
 /* Reused V2 steps (date/CP, e-mail, téléphone, SMS, partenaires) in the leader look. */
 .form-leader h2 {
   color: #212529 !important;
