@@ -31,6 +31,8 @@ const VERTIKL_BUYER_NAME_TO_PARTNER_ID: Record<string, V2PartnerId> = {
   "l'aveyronnaise": "aveyronnaise",
   "l'aveyronnaise d'assurances": "aveyronnaise",
   "l aveyronnaise d assurances": "aveyronnaise",
+  // TEMP test buyer (Romain) — remove right after the test.
+  fiore: "fiore_test",
 };
 
 function normalizeBuyerName(value: string): string {
