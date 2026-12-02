@@ -15,9 +15,7 @@ export type V2PartnerId =
   | "iki"
   | "skarlett"
   | "2a_assurances"
-  | "aveyronnaise"
-  // TEMP test buyer (Romain) — remove right after the test.
-  | "fiore_test";
+  | "aveyronnaise";
 
 export type V2PartnerGoogleRating = {
   rating: number;
@@ -131,16 +129,6 @@ export const V2_PARTNERS_REGISTRY: Record<V2PartnerId, V2RegisteredPartner> = {
       reviewCount: 37,
       syncedAt: "2026-11-17",
     },
-  },
-  // TEMP test buyer (Romain, 2026-12-02) — remove right after the test.
-  fiore_test: {
-    id: "fiore_test",
-    name: "Fiore",
-    websiteUrl: "https://www.couverturemutuelle.fr/",
-    privacyPolicyUrl:
-      "https://www.couverturemutuelle.fr/politique-de-confidentialite",
-    contactChannels: ["phone", "email"],
-    active: true,
   },
 };
 
