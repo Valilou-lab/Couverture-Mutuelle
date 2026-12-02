@@ -60,6 +60,7 @@ export const V2_VERTIKL_ACQUIRE_EXTRA_KEYS = [
   "health_insurance_goal",
   "time_insured",
   "consent_partners_cm",
+  "consent_landing_page_url",
 ] as const;
 
 export type V2VertiklCoreFieldsInput = {

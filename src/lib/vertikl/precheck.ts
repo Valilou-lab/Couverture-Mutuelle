@@ -40,8 +40,13 @@ export type VertiklPrecheckResult =
   | VertiklPrecheckRefused
   | VertiklPrecheckTechnical;
 
-/** Exact 9 Vertikl qualification fields — see `buildV2VertiklCoreFields`. */
-export type VertiklPrecheckFields = V2VertiklCoreFields;
+/**
+ * The 9 Vertikl qualification fields (see `buildV2VertiklCoreFields`) plus
+ * the landing URL with UTMs, sent identically on acquire.
+ */
+export type VertiklPrecheckFields = V2VertiklCoreFields & {
+  consent_landing_page_url?: string;
+};
 
 type RawPrecheckBody = {
   status?: unknown;

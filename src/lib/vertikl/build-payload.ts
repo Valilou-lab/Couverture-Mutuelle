@@ -44,6 +44,39 @@ export function normalizeConsentLandingPageUrl(raw: string): string {
   }
 }
 
+const UTM_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+] as const;
+
+/**
+ * Landing page address with the first-touch utm_* parameters only, for
+ * Vertikl `consent_landing_page_url` (where Vertikl shows the UTMs).
+ * Never includes fbclid, gclid or any other id. Undefined when no page URL.
+ * Sent identically on precheck (before brokers are shown) and on acquire.
+ */
+export function buildUtmLandingPageUrl(
+  meta: LeadSubmissionMeta | undefined,
+): string | undefined {
+  const str = (value: unknown) =>
+    typeof value === "string" ? value.trim() : "";
+  const base = normalizeConsentLandingPageUrl(
+    str(meta?.landingPageUrl) || str(meta?.consentLandingPageUrl),
+  );
+  if (!base) return undefined;
+  const params = new URLSearchParams();
+  const acquisition = (meta?.acquisition ?? {}) as Record<string, unknown>;
+  for (const key of UTM_KEYS) {
+    const value = str(acquisition[key]);
+    if (value) params.set(key, value.slice(0, 200));
+  }
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}
+
 export function buildVertiklFields(
   input: BuildVertiklFieldsInput,
 ): VertiklLeadFields {

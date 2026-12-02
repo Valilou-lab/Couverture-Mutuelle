@@ -33,7 +33,10 @@ import type {
   V2LeadSuccessResponse,
 } from "@/lib/v2/lead-types";
 import { resolveV2PartnersFromIds } from "@/lib/v2/partners-registry";
-import { buildVertiklFields } from "@/lib/vertikl/build-payload";
+import {
+  buildUtmLandingPageUrl,
+  buildVertiklFields,
+} from "@/lib/vertikl/build-payload";
 import { sendLeadToVertikl } from "@/lib/vertikl/client";
 import {
   buildSafeFieldsSnapshot,
@@ -390,6 +393,13 @@ export async function POST(request: NextRequest) {
     }
     console.error("[api/v2/leads] unexpected mapping failure");
     return failure(500, "LEAD_SUBMISSION_FAILED", "LEAD_SUBMISSION_FAILED");
+  }
+
+  // Acquire only (never precheck): landing URL + utm_* so Vertikl shows the
+  // Meta UTMs of each lead. No fbclid / gclid / ids.
+  const utmLandingPageUrl = buildUtmLandingPageUrl(meta);
+  if (utmLandingPageUrl) {
+    fields.consent_landing_page_url = utmLandingPageUrl;
   }
 
   const precheckId = tokenResult.payload.precheckId;

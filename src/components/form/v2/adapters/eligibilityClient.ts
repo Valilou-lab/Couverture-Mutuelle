@@ -1,3 +1,7 @@
+import {
+  getCurrentConsentLandingPageUrl,
+  getStoredAcquisition,
+} from "@/lib/acquisition";
 import type {
   EligibilityClientResult,
   EligibilityRequestPayload,
@@ -12,6 +16,26 @@ export class EligibilityClientError extends Error {
   constructor(message = ELIGIBILITY_ERROR) {
     super(message);
     this.name = "EligibilityClientError";
+  }
+}
+
+/**
+ * Same first-touch page + UTMs as the acquire call (`leadClient.ts`), so both
+ * Vertikl calls carry the same `consent_landing_page_url`.
+ */
+function withLandingContext(
+  payload: EligibilityRequestPayload,
+): EligibilityRequestPayload {
+  try {
+    const stored = getStoredAcquisition();
+    return {
+      ...payload,
+      landingPageUrl: stored.landingPageUrl,
+      consentLandingPageUrl: getCurrentConsentLandingPageUrl(),
+      acquisition: { ...stored.acquisition },
+    };
+  } catch {
+    return payload;
   }
 }
 
@@ -35,7 +59,7 @@ export async function fetchEligiblePartners(
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(withLandingContext(payload)),
   });
 
   let json: EligibilityResponse | null = null;

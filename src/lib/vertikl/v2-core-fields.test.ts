@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { initialFormData, type QuoteFormData } from "@/components/form/types";
-import { buildVertiklFields } from "@/lib/vertikl/build-payload";
+import {
+  buildUtmLandingPageUrl,
+  buildVertiklFields,
+} from "@/lib/vertikl/build-payload";
 import {
   getV2FlowSteps,
   getV2QuestionSteps,
@@ -145,5 +148,57 @@ describe("V2 Vertikl core fields (precheck ↔ acquire)", () => {
     assert.deepEqual(tails[2], tails[0]);
     assert.ok(getV2QuestionSteps({ askAgeInsteadOfBirthDate: true })[0] === "age");
     assert.ok(getV2QuestionSteps({ askCareNeedsFirst: true })[0] === "careNeeds");
+  });
+});
+
+describe("buildUtmLandingPageUrl", () => {
+  it("keeps the page address and utm_* only (no fbclid / gclid)", () => {
+    const url = buildUtmLandingPageUrl({
+      landingPageUrl:
+        "https://www.couverturemutuelle.fr/?utm_source=fb&fbclid=IwAR123&gclid=abc",
+      acquisition: {
+        utm_source: "fb",
+        utm_medium: "paid_social",
+        utm_campaign: "novembre_lp_2026",
+        utm_content: "1_tranches_age",
+        fbclid: "IwAR123",
+        gclid: "abc",
+      },
+    });
+    assert.equal(
+      url,
+      "https://www.couverturemutuelle.fr/?utm_source=fb&utm_medium=paid_social&utm_campaign=novembre_lp_2026&utm_content=1_tranches_age",
+    );
+  });
+
+  it("sends the bare page address when there are no UTMs", () => {
+    assert.equal(
+      buildUtmLandingPageUrl({
+        landingPageUrl: "https://www.couverturemutuelle.fr/mutuelle-senior?fbclid=x",
+      }),
+      "https://www.couverturemutuelle.fr/mutuelle-senior",
+    );
+  });
+
+  it("ignores non-string values from the request body", () => {
+    assert.equal(
+      buildUtmLandingPageUrl({
+        landingPageUrl: "https://www.couverturemutuelle.fr/",
+        acquisition: { utm_source: 42, utm_content: "a07" } as never,
+      }),
+      "https://www.couverturemutuelle.fr/?utm_content=a07",
+    );
+  });
+
+  it("returns undefined without any page URL", () => {
+    assert.equal(buildUtmLandingPageUrl(undefined), undefined);
+  });
+
+  it("is an allowed acquire extra, not an unknown key", () => {
+    const split = splitVertiklAcquireFields({
+      consent_landing_page_url: "https://www.couverturemutuelle.fr/",
+    } as never);
+    assert.deepEqual(split.unknownKeys, []);
+    assert.deepEqual(split.extraKeys, ["consent_landing_page_url"]);
   });
 });
