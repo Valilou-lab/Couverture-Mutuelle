@@ -395,11 +395,19 @@ export async function POST(request: NextRequest) {
     return failure(500, "LEAD_SUBMISSION_FAILED", "LEAD_SUBMISSION_FAILED");
   }
 
-  // Acquire only (never precheck): landing URL + utm_* so Vertikl shows the
-  // Meta UTMs of each lead. No fbclid / gclid / ids.
-  const utmLandingPageUrl = buildUtmLandingPageUrl(meta);
+  // Landing URL + utm_* (no fbclid / gclid / ids). Reuse the exact value sent
+  // on the precheck (carried in the eligibility token) so Vertikl gets the
+  // same consent_landing_page_url on both calls. Recompute only for tokens
+  // issued before this field existed.
+  const precheckLandingUrl = tokenResult.payload.landingUrl;
+  const utmLandingPageUrl =
+    typeof precheckLandingUrl === "string"
+      ? precheckLandingUrl
+      : buildUtmLandingPageUrl(meta);
   if (utmLandingPageUrl) {
     fields.consent_landing_page_url = utmLandingPageUrl;
+  } else {
+    delete fields.consent_landing_page_url;
   }
 
   const precheckId = tokenResult.payload.precheckId;
