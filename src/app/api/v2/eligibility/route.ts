@@ -288,6 +288,7 @@ export async function POST(request: NextRequest) {
     partnerIds: mappedPartnerIds,
     criteria,
     fieldsSnap: precheckFieldsSnap,
+    landingUrl: utmLandingPageUrl ?? "",
   });
 
   return NextResponse.json({

@@ -27,6 +27,12 @@ export type V2EligibilityTokenPayload = {
    * Carried in the token so acquire can compare across Vercel isolates.
    */
   fieldsSnap?: SafeFieldsSnapshot;
+  /**
+   * Exact consent_landing_page_url sent on the precheck ("" when none was
+   * sent). Acquire reuses it verbatim so both Vertikl calls carry the same
+   * value instead of recomputing it from the current page.
+   */
+  landingUrl?: string;
 };
 
 function toBase64Url(value: string): string {
@@ -67,6 +73,8 @@ export function createV2EligibilityToken(input: {
   criteria: Record<string, unknown>;
   /** TEMP SAFE precheck fields snapshot for serverless compare. */
   fieldsSnap?: SafeFieldsSnapshot;
+  /** consent_landing_page_url sent on the precheck ("" when none). */
+  landingUrl?: string;
   now?: Date;
 }): string {
   const now = input.now ?? new Date();
@@ -83,6 +91,9 @@ export function createV2EligibilityToken(input: {
     partnerIds,
     criteriaFingerprint: fingerprintEligibilityCriteria(input.criteria),
     ...(input.fieldsSnap ? { fieldsSnap: input.fieldsSnap } : {}),
+    ...(typeof input.landingUrl === "string"
+      ? { landingUrl: input.landingUrl }
+      : {}),
   };
   return `v2e2.${toBase64Url(JSON.stringify(payload))}`;
 }
@@ -137,6 +148,9 @@ export function verifyV2EligibilityToken(
         criteriaFingerprint: parsed.criteriaFingerprint,
         ...(isSafeFieldsSnapshot(parsed.fieldsSnap)
           ? { fieldsSnap: parsed.fieldsSnap }
+          : {}),
+        ...(typeof parsed.landingUrl === "string"
+          ? { landingUrl: parsed.landingUrl.slice(0, 2000) }
           : {}),
       },
     };
