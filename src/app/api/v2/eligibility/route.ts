@@ -197,12 +197,9 @@ export async function POST(request: NextRequest) {
         ? (body.acquisition as Record<string, string>)
         : undefined,
   });
-  // 2026-12-03: with consent_landing_page_url the V2 campaign refused the
-  // precheck (« La qualification ne respecte pas la validation de la
-  // campagne »). Precheck sends the 9 qualification fields only; the landing
-  // URL with UTMs is still sent on acquire (api/v2/leads).
-  void utmLandingPageUrl;
-  const precheckFields = fields;
+  const precheckFields = utmLandingPageUrl
+    ? { ...fields, consent_landing_page_url: utmLandingPageUrl }
+    : fields;
 
   const precheck = await runVertiklPrecheck({
     fields: precheckFields,
