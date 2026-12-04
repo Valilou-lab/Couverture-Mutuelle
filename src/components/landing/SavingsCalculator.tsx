@@ -28,7 +28,7 @@ import { CalculatorLocationFields } from "@/components/landing/CalculatorLocatio
 const ANALYSIS_STEPS = [
   "Analyse de votre profil…",
   "Recherche d’offres adaptées…",
-  "Comparaison des niveaux de garanties…",
+  "Analyse des niveaux de garanties…",
   "Estimation de votre économie…",
 ] as const;
 

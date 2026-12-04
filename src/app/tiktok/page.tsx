@@ -9,9 +9,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Couverture Mutuelle — Comparez les mutuelles santé",
+  title: "Couverture Mutuelle — Faites le point sur votre mutuelle",
   description:
-    "Comparez gratuitement les mutuelles santé et obtenez un accompagnement personnalisé. Service sans engagement.",
+    "Service gratuit de mise en relation avec des courtiers immatriculés ORIAS : un conseiller fait le point sur votre mutuelle santé. Sans engagement.",
   robots: { index: false, follow: true },
 };
 

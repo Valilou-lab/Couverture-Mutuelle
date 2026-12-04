@@ -8,9 +8,9 @@ const inter = Inter({
   display: "swap",
 });
 
-const TITLE = "Encore un reste à charge ? Comparez votre mutuelle — Couverture Mutuelle";
+const TITLE = "Encore un reste à charge ? Faites le point sur votre mutuelle — Couverture Mutuelle";
 const DESCRIPTION =
-  "Dentaire, optique, audition, dépassements d’honoraires : si vous payez encore de votre poche, votre contrat n’est peut-être plus adapté. Comparez gratuitement, sans engagement.";
+  "Dentaire, optique, audition, dépassements d’honoraires : si vous payez encore de votre poche, votre contrat n’est peut-être plus adapté. Faites le point gratuitement, sans engagement.";
 
 /**
  * Paid landing for the Meta ad « A03 | Reste à charge 420 € » (UGC video).

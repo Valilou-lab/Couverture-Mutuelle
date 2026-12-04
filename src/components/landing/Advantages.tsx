@@ -9,14 +9,14 @@ export function Advantages() {
       <div className="mx-auto max-w-6xl">
         <div className="max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand">
-            Pourquoi comparer ?
+            Pourquoi faire le point ?
           </p>
           <h2 className="mt-2 font-manrope text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-[2.1rem] lg:leading-tight">
             Deux personnes à la retraite peuvent payer un prix très différent
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base">
             À garanties égales, les écarts entre les mutuelles peuvent atteindre
-            plusieurs centaines d’euros par an. Comparer, c’est s’assurer de
+            plusieurs centaines d’euros par an. Faire le point avec un courtier, c’est s’assurer de
             payer le juste prix — et d’être vraiment bien remboursé.
           </p>
         </div>
@@ -52,7 +52,7 @@ export function Advantages() {
               </div>
               <div className="flex-1 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-center sm:px-4">
                 <p className="text-xs font-medium text-emerald-700">
-                  Après comparaison
+                  Après étude
                 </p>
                 <p className="mt-1 text-base font-bold text-emerald-700 sm:text-lg">
                   74&nbsp;€/mois

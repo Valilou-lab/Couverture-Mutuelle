@@ -33,7 +33,7 @@ export function HomeHeaderTrustBar() {
     <div className="hidden bg-[#ede9fe] lg:block">
       <ul
         className="mx-auto flex max-w-[1000px] flex-wrap items-center justify-center gap-2 px-4 py-2.5 lg:gap-3 lg:py-3"
-        aria-label="Pourquoi comparer"
+        aria-label="Pourquoi faire le point"
       >
         {HEADER_POINTS.map((point) => (
           <li

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCookieConsent } from "@/context/CookieConsentContext";
+import { FOOTER_LEGAL_NOTICE } from "@/lib/site";
 
 const LINKS = [
   { href: "/mentions-legales", label: "Mentions légales" },
@@ -38,6 +39,7 @@ export function SeniorFooter() {
             Gérer mes cookies
           </button>
         </nav>
+        <p className="leading-relaxed">{FOOTER_LEGAL_NOTICE}</p>
         <p>
           © {new Date().getFullYear()} Couverture Mutuelle · Service gratuit ·
           Sans engagement

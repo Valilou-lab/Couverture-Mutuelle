@@ -395,7 +395,7 @@ export function buildPersonalizedReasons(profile: SavingsProfile): string[] {
     profile.protectionLevel === "serenite-plus"
   ) {
     reasons.push(
-      "La comparaison recherchera une meilleure maîtrise du budget tout en conservant un niveau de garanties renforcé.",
+      "L’étude du courtier recherchera une meilleure maîtrise du budget tout en conservant un niveau de garanties renforcé.",
     );
   }
 

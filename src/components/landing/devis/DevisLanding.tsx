@@ -16,7 +16,7 @@ import { HomeLpBelowForm } from "@/components/landing/home/HomeLpBelowForm";
 
 const FAQ = [
   {
-    question: "Le comparatif est-il vraiment gratuit ?",
+    question: "Le service est-il vraiment gratuit ?",
     answer: "Oui, entièrement gratuit et sans engagement.",
   },
   {
@@ -25,7 +25,7 @@ const FAQ = [
       "Non. Nous vous mettons en relation avec des partenaires qui comparent les offres pour vous.",
   },
   {
-    question: "Puis-je comparer si j’ai déjà une mutuelle ?",
+    question: "Puis-je faire le point si j’ai déjà une mutuelle ?",
     answer: "Oui. Après un an de contrat, vous pouvez changer à tout moment.",
   },
   {

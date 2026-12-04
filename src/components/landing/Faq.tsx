@@ -4,14 +4,14 @@ import { useState } from "react";
 
 const faqs = [
   {
-    question: "Le comparatif est-il vraiment gratuit ?",
+    question: "Le service est-il vraiment gratuit ?",
     answer:
-      "Oui. Le formulaire et l’accompagnement initial sont gratuits. Vous ne payez rien pour comparer et être rappelé par un conseiller.",
+      "Oui. Le formulaire et l’accompagnement initial sont gratuits. Vous ne payez rien pour être rappelé(e) par un courtier partenaire.",
   },
   {
     question: "Êtes-vous une mutuelle ?",
     answer:
-      "Non. Couverture Mutuelle est un service d’orientation qui vous aide à comparer des offres via des partenaires spécialisés. Nous ne sommes pas un assureur.",
+      "Non. Couverture Mutuelle est un service de mise en relation avec des courtiers partenaires immatriculés à l’ORIAS. Nous ne sommes ni assureur, ni courtier.",
   },
   {
     question: "Pourquoi Couverture Mutuelle n’est pas une arnaque ?",
@@ -23,7 +23,7 @@ const faqs = [
     ],
   },
   {
-    question: "Puis-je comparer si j’ai déjà une mutuelle ?",
+    question: "Puis-je faire le point si j’ai déjà une mutuelle ?",
     answer:
       "Oui. Beaucoup de demandes concernent un changement ou une optimisation de couverture existante, sans engagement de votre part.",
   },

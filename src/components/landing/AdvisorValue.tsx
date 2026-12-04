@@ -218,7 +218,7 @@ export function AdvisorValue() {
           <div className="rounded-[1.5rem] border border-violet-200/55 bg-white/[0.06] px-5 py-6 sm:px-6 sm:py-7">
             <AdvisorTypingLabel />
             <p className="mt-2 text-base font-bold leading-snug sm:text-lg">
-              Vous comparez ce qui compte vraiment
+              Le courtier compare ce qui compte vraiment
             </p>
             <ul className="mt-5 space-y-3">
               {advisorItems.map((item) => (

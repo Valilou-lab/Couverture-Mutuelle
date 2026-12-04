@@ -211,7 +211,7 @@ function IkiComparison() {
       <Container className="grid gap-6">
         <div className="mx-auto grid max-w-[820px] gap-3 text-center">
           <SectionTitle id="comparaison-titre">
-            Comparaison mutuelle senior&nbsp;: économisez sur vos frais de santé
+            Mutuelle senior&nbsp;: économisez sur vos frais de santé
           </SectionTitle>
           <p className="iki-lead-text">
             Une mutuelle senior répond aux besoins spécifiques après 60 ans.
@@ -365,7 +365,7 @@ const FAQ = [
       "Les postes les plus utiles après 60 ans : optique, dentaire, audition et hospitalisation. Le niveau de remboursement dépend des garanties choisies.",
   },
   {
-    question: "Est-ce payant d’utiliser le comparateur ?",
+    question: "Le service est-il payant ?",
     answer:
       "Non. Le service est entièrement gratuit et sans engagement : vous êtes libre de ne rien changer.",
   },

@@ -10,7 +10,7 @@ const DEFAULT_TITLE = (
 
 const DEFAULT_SUBTITLE = (
   <>
-    Comparer sa mutuelle simplement.{" "}
+    Faire le point sur sa mutuelle, simplement.{" "}
     <strong className="text-brand">Un conseiller vous rappelle</strong>{" "}
     avec les offres adaptées à votre âge.
   </>

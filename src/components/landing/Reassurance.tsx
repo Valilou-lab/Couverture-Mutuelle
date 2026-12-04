@@ -13,7 +13,7 @@ const points = [
   },
   {
     title: "Service gratuit",
-    text: "La comparaison et l’accompagnement initial sont gratuits pour vous.",
+    text: "La mise en relation et l’accompagnement initial sont gratuits pour vous.",
   },
   {
     title: "Aucun engagement",

@@ -5,6 +5,7 @@ import { LegalPage } from "@/components/landing/LegalPage";
 
 export const metadata: Metadata = {
   title: "Politique de cookies — Couverture Mutuelle",
+  alternates: { canonical: "/cookies" },
 };
 
 function SectionTitle({ children }: { children: ReactNode }) {

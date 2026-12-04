@@ -137,7 +137,7 @@ export function RacWhy() {
             </p>
             <p className="text-base text-zinc-700">
               Même mutuelle depuis 7 ans, un souci de hanche, 420&nbsp;€ de reste
-              à charge. Après son comparatif&nbsp;:
+              à charge. Après son rendez-vous avec un courtier&nbsp;:
             </p>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="text-[1.4rem] font-extrabold tabular-nums text-zinc-500 line-through decoration-2">
@@ -175,12 +175,12 @@ const FAQ = [
   {
     question: "Vais-je être moins bien remboursé(e) ?",
     answer:
-      "Pas si ce n’est pas ce que vous voulez. Nous comparons les garanties et le prix, selon vos priorités. Vous voyez les offres avant de décider.",
+      "Pas si ce n’est pas ce que vous voulez. Le courtier compare les garanties et le prix, selon vos priorités. Vous voyez les offres avant de décider.",
   },
   {
     question: "C’est vraiment gratuit ?",
     answer:
-      "Oui. Le comparatif est gratuit et sans engagement. Vous êtes libre de garder votre mutuelle actuelle.",
+      "Oui. Le service est gratuit et sans engagement. Vous êtes libre de garder votre mutuelle actuelle.",
   },
 ] as const;
 

@@ -1,28 +1,5 @@
 import Link from "next/link";
-
-const articles = [
-  {
-    slug: "pourquoi-comparer-sa-mutuelle",
-    title: "Pourquoi comparer sa mutuelle peut faire la différence",
-    excerpt:
-      "À garanties proches, les écarts de cotisation peuvent être importants. Voici les points à vérifier avant de choisir.",
-    readingTime: "4 min",
-  },
-  {
-    slug: "hospitalisation-dentaire-optique",
-    title: "Hospitalisation, dentaire, optique : que prioriser ?",
-    excerpt:
-      "Selon votre âge et votre situation, certains postes méritent un renfort. Un guide simple pour y voir clair.",
-    readingTime: "5 min",
-  },
-  {
-    slug: "changer-de-mutuelle-sans-stress",
-    title: "Changer de mutuelle sans stress : les étapes clés",
-    excerpt:
-      "Résiliation, délais, documents… les bases à connaître avant de basculer vers une nouvelle couverture.",
-    readingTime: "4 min",
-  },
-];
+import { ARTICLES as articles } from "@/content/articles";
 
 export function Articles() {
   return (

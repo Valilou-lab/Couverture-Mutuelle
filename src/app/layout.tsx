@@ -12,9 +12,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.couverturemutuelle.fr"),
-  title: "Couverture Mutuelle — Comparez les mutuelles santé",
+  title: "Couverture Mutuelle — Faites le point sur votre mutuelle",
   description:
-    "Comparez gratuitement les mutuelles santé et obtenez un accompagnement personnalisé. Service sans engagement.",
+    "Service gratuit de mise en relation avec des courtiers immatriculés ORIAS : un conseiller fait le point sur votre mutuelle santé. Sans engagement.",
   applicationName: "Couverture Mutuelle",
   icons: {
     icon: [{ url: "/favicon.ico" }, { url: "/icon.png", type: "image/png" }],
@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: "https://www.couverturemutuelle.fr",
     siteName: "Couverture Mutuelle",
-    title: "Couverture Mutuelle — Comparez les mutuelles santé",
+    title: "Couverture Mutuelle — Faites le point sur votre mutuelle",
     description:
-      "Comparez gratuitement les mutuelles santé et obtenez un accompagnement personnalisé. Service sans engagement.",
+      "Service gratuit de mise en relation avec des courtiers immatriculés ORIAS : un conseiller fait le point sur votre mutuelle santé. Sans engagement.",
     images: [
       {
         url: "/og-share.jpg?v=3",
@@ -39,9 +39,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Couverture Mutuelle — Comparez les mutuelles santé",
+    title: "Couverture Mutuelle — Faites le point sur votre mutuelle",
     description:
-      "Comparez gratuitement les mutuelles santé et obtenez un accompagnement personnalisé. Service sans engagement.",
+      "Service gratuit de mise en relation avec des courtiers immatriculés ORIAS : un conseiller fait le point sur votre mutuelle santé. Sans engagement.",
     images: ["/og-share.jpg?v=3"],
   },
 };

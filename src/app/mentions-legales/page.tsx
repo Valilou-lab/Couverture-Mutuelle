@@ -7,6 +7,7 @@ import { PARTNERS } from "@/lib/partners";
 
 export const metadata: Metadata = {
   title: "Mentions légales — Couverture Mutuelle",
+  alternates: { canonical: "/mentions-legales" },
 };
 
 function SectionTitle({ children }: { children: ReactNode }) {
@@ -21,7 +22,7 @@ export default function MentionsLegalesPage() {
   return (
     <LegalPage title="Mentions légales" titleClassName="text-brand">
       <p className="text-sm text-zinc-500">
-        Dernière mise à jour&nbsp;: 7 août 2026
+        Dernière mise à jour&nbsp;: 4 décembre 2026
       </p>
 
       <SectionTitle>1. Éditeur du site</SectionTitle>
@@ -54,16 +55,18 @@ export default function MentionsLegalesPage() {
       </ul>
       <p>VALEADATA SL est une société de droit espagnol.</p>
       <p>
-        Le site Couverture Mutuelle a pour objet de permettre aux utilisateurs de
-        renseigner leur situation et leurs besoins en matière de complémentaire
-        santé afin d’obtenir une comparaison et d’être mis en relation avec des
-        professionnels susceptibles de leur proposer des offres adaptées à leur
+        Couverture Mutuelle est un service gratuit de mise en relation. Il
+        permet aux utilisateurs de renseigner leur situation et leurs besoins en
+        matière de complémentaire santé afin d’être mis en relation avec des
+        courtiers en assurance partenaires, immatriculés à l’ORIAS, susceptibles
+        de les conseiller et de leur présenter des offres adaptées à leur
         profil.
       </p>
       <p>
         <strong>
-          Couverture Mutuelle n’est pas un organisme assureur et ne commercialise
-          pas directement de contrats d’assurance.
+          Couverture Mutuelle n’est ni un organisme assureur, ni un courtier, ni
+          un comparateur. Couverture Mutuelle ne présente, ne compare, ne
+          recommande et ne commercialise aucun contrat d’assurance.
         </strong>
       </p>
       <p>
@@ -124,15 +127,26 @@ export default function MentionsLegalesPage() {
         </li>
         <li>d’obtenir des estimations indicatives&nbsp;;</li>
         <li>
-          de comparer sa situation actuelle avec les caractéristiques générales
-          d’offres disponibles&nbsp;;
+          de mieux comprendre le fonctionnement d’une complémentaire santé grâce
+          à des guides et contenus informatifs&nbsp;;
         </li>
         <li>
-          d’être mis en relation avec un ou plusieurs professionnels partenaires
-          susceptibles de proposer une complémentaire santé adaptée à sa
-          situation.
+          d’être mis en relation avec un ou plusieurs courtiers partenaires
+          immatriculés à l’ORIAS, susceptibles de proposer une complémentaire
+          santé adaptée à sa situation.
         </li>
       </ul>
+      <p>
+        L’analyse des besoins, le conseil, la comparaison des offres et la
+        présentation des contrats sont réalisés exclusivement par les courtiers
+        partenaires, dans le cadre de leur propre activité d’intermédiation en
+        assurance.
+      </p>
+      <p>
+        Les guides et contenus publiés sur le site ont une vocation purement
+        informative et générale. Ils ne constituent ni un conseil personnalisé,
+        ni une recommandation de contrat, d’assureur ou de garantie.
+      </p>
       <p>
         Les offres définitives, garanties, exclusions, tarifs et conditions
         contractuelles sont exclusivement déterminés par les professionnels et
@@ -145,7 +159,7 @@ export default function MentionsLegalesPage() {
         l’utilisateur et sans engagement de souscription.
       </p>
       <p>
-        La réalisation d’une demande de comparaison n’oblige en aucun cas
+        La réalisation d’une demande de mise en relation n’oblige en aucun cas
         l’utilisateur à souscrire l’une des offres qui pourront lui être
         présentées.
       </p>
@@ -193,7 +207,7 @@ export default function MentionsLegalesPage() {
         cas d’utilisation abusive ou frauduleuse du site.
       </p>
 
-      <SectionTitle>6. Comparaisons, estimations et calculateur</SectionTitle>
+      <SectionTitle>6. Estimations et calculateur</SectionTitle>
       <p>
         Couverture Mutuelle peut proposer des outils permettant d’obtenir des
         résultats ou estimations à partir des informations renseignées par
@@ -235,8 +249,18 @@ export default function MentionsLegalesPage() {
         demande et lui présenter des offres de complémentaire santé.
       </p>
       <p>
-        Il peut notamment s’agir de courtiers en assurance, intermédiaires
-        d’assurance, assureurs, mutuelles ou autres professionnels habilités.
+        Ces partenaires sont des courtiers en assurance immatriculés au registre
+        unique des intermédiaires en assurance (ORIAS). Leur immatriculation
+        peut être vérifiée sur{" "}
+        <a
+          href="https://www.orias.fr"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-brand hover:underline"
+        >
+          orias.fr
+        </a>
+        .
       </p>
       <p>
         La liste des partenaires susceptibles de recevoir les données de

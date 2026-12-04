@@ -581,13 +581,21 @@ body {
   }
 
   .tranches-age-type #formulaire-devis button[aria-pressed="true"] {
-    border-color: #6b7280 !important;
+    border-color: var(--brand) !important;
+    background-color: #f5f3ff !important;
+    box-shadow: 0 0 0 3px rgba(98, 41, 208, 0.18) !important;
   }
 
   .tranches-age-type #formulaire-devis button[aria-pressed] svg {
     width: 1.25rem;
     height: 1.25rem;
     color: var(--brand) !important;
+  }
+
+  /* Mask pictos (care needs) use bg-current — keep brand, never inherit text-white. */
+  .tranches-age-type #formulaire-devis button[aria-pressed] [style*="mask-image"] {
+    color: var(--brand) !important;
+    background-color: currentColor !important;
   }
 
   .tranches-age-type #formulaire-devis .form-intro-bar {
@@ -628,13 +636,21 @@ body {
   }
 
   .lp-v2-type #formulaire-devis button[aria-pressed="true"] {
-    border-color: #6b7280 !important;
+    border-color: var(--brand) !important;
+    background-color: #f5f3ff !important;
+    box-shadow: 0 0 0 3px rgba(98, 41, 208, 0.18) !important;
   }
 
   .lp-v2-type #formulaire-devis button[aria-pressed] svg {
     width: 1.25rem;
     height: 1.25rem;
     color: var(--brand) !important;
+  }
+
+  /* Mask pictos (care needs) use bg-current — keep brand, never inherit text-white. */
+  .lp-v2-type #formulaire-devis button[aria-pressed] [style*="mask-image"] {
+    color: var(--brand) !important;
+    background-color: currentColor !important;
   }
 
   .lp-v2-type #formulaire-devis .form-intro-bar {

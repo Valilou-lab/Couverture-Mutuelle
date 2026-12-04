@@ -124,7 +124,7 @@ const GUIDE_BY_STEP: Partial<Record<FormStepId, FormMascotContent>> = {
     pose: "curieuse",
     title: "Parfait !",
     lines: [
-      "Cela me permettra de comparer",
+      "Le courtier pourra comparer",
       "votre contrat actuel",
       "avec d’autres solutions.",
     ],

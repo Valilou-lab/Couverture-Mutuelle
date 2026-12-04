@@ -110,7 +110,7 @@ export function FormMascotGuide({
             {step === "confirmation" ? (
               <p className="mt-1 text-[0.8125rem] font-semibold leading-snug text-zinc-700 sm:text-sm">
                 Un conseiller Couverture Mutuelle va vous appeler dans quelques
-                minutes pour finaliser votre comparaison et vous présenter{" "}
+                minutes pour faire le point avec vous et vous présenter{" "}
                 <strong className="font-extrabold text-brand">vos offres</strong>
                 .
               </p>

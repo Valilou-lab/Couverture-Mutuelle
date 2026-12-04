@@ -47,7 +47,7 @@ const steps = [
   {
     number: "3",
     title: "Vous recevez plusieurs propositions",
-    text: "Comparez les offres adaptées et choisissez sereinement.",
+    text: "Votre conseiller vous présente les offres adaptées : vous choisissez sereinement.",
     icon: (
       <svg
         viewBox="0 0 24 24"

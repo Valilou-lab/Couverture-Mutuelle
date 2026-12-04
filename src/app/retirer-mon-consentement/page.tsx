@@ -4,6 +4,7 @@ import { LegalPage } from "@/components/landing/LegalPage";
 
 export const metadata: Metadata = {
   title: "Gérer mon consentement — Couverture Mutuelle",
+  robots: { index: false, follow: true },
 };
 
 function BlockTitle({ children }: { children: ReactNode }) {

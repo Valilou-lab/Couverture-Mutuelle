@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCookieConsent } from "@/context/CookieConsentContext";
+import { FOOTER_LEGAL_NOTICE } from "@/lib/site";
 
 const legalLinks = [
   { href: "/mentions-legales", label: "Mentions légales" },
@@ -29,10 +30,8 @@ export function Footer() {
             height={320}
             className="h-28 w-auto object-contain sm:h-32"
           />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-300">
-            Couverture Mutuelle vous aide à comparer des offres de mutuelle
-            santé et à être accompagné(e) par un conseiller. Service gratuit,
-            sans engagement.
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-300">
+            {FOOTER_LEGAL_NOTICE}
           </p>
         </div>
 
@@ -73,8 +72,8 @@ export function Footer() {
               </a>
             </li>
             <li>
-              <a href="#devis" className="hover:text-white">
-                Demander un devis
+              <a href="/#devis" className="hover:text-white">
+                Faire le point
               </a>
             </li>
           </ul>

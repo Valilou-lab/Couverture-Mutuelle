@@ -24,7 +24,7 @@ export function Header() {
           href="#devis"
           className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-brand px-2.5 font-sora text-xs font-semibold text-white transition hover:bg-[#5b21b6] sm:min-h-10 sm:px-5 sm:text-sm"
         >
-          Comparer
+          Faire le point
         </a>
       </div>
     </header>

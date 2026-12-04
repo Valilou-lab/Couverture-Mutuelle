@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Confirmation — Couverture Mutuelle",
   description:
     "Votre demande a bien été envoyée. Un conseiller Couverture Mutuelle va vous rappeler.",
+  robots: { index: false, follow: false },
 };
 
 /**

@@ -12,7 +12,7 @@ const BENEFITS = [
     text: "Sans sacrifier les remboursements qui comptent pour vous.",
   },
   {
-    title: "Vous comparez gratuitement, sans engagement",
+    title: "Vous faites le point gratuitement, sans engagement",
     text: "Vous choisissez ensuite de continuer… ou non.",
   },
 ] as const;

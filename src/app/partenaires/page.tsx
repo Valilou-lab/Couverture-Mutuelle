@@ -9,6 +9,9 @@ import {
 
 export const metadata: Metadata = {
   title: "Nos Partenaires — Couverture Mutuelle",
+  description:
+    "Les courtiers partenaires de Couverture Mutuelle, tous immatriculés à l’ORIAS, qui peuvent vous rappeler pour faire le point sur votre mutuelle santé.",
+  alternates: { canonical: "/partenaires" },
 };
 
 export default function PartenairesPage() {

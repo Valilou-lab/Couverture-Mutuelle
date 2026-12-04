@@ -5,6 +5,7 @@ import { LegalPage } from "@/components/landing/LegalPage";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité — Couverture Mutuelle",
+  alternates: { canonical: "/politique-de-confidentialite" },
 };
 
 function SectionTitle({ children }: { children: ReactNode }) {
@@ -30,7 +31,7 @@ export default function ConfidentialitePage() {
       titleClassName="text-brand"
     >
       <p className="text-sm text-zinc-500">
-        Dernière mise à jour&nbsp;: 7 août 2026
+        Dernière mise à jour&nbsp;: 4 décembre 2026
       </p>
 
       <SectionTitle>1. Qui sommes-nous&nbsp;?</SectionTitle>
@@ -59,10 +60,12 @@ export default function ConfidentialitePage() {
         collectées sur le site Couverture Mutuelle.
       </p>
       <p>
-        Couverture Mutuelle permet aux utilisateurs de renseigner leur situation
-        et leurs besoins afin d’obtenir une comparaison et d’être mis en relation
-        avec des professionnels susceptibles de leur proposer des offres de
-        complémentaire santé adaptées à leur profil.
+        Couverture Mutuelle est un service gratuit de mise en relation. Il
+        permet aux utilisateurs de renseigner leur situation et leurs besoins
+        afin d’être mis en relation avec des courtiers en assurance partenaires,
+        immatriculés à l’ORIAS, susceptibles de les conseiller et de leur
+        proposer des offres de complémentaire santé adaptées à leur profil.
+        Couverture Mutuelle n’est ni assureur, ni courtier, ni comparateur.
       </p>
       <p>
         La présente politique vous informe sur la manière dont nous collectons,
@@ -126,11 +129,11 @@ export default function ConfidentialitePage() {
         Les données collectées peuvent être utilisées afin de&nbsp;:
       </p>
       <ul>
-        <li>traiter votre demande de comparaison de complémentaire santé&nbsp;;</li>
+        <li>traiter votre demande de mise en relation en matière de complémentaire santé&nbsp;;</li>
         <li>comprendre votre situation et vos besoins&nbsp;;</li>
         <li>
-          identifier les offres susceptibles de correspondre à votre
-          profil&nbsp;;
+          orienter votre demande vers le ou les courtiers partenaires
+          adaptés à votre profil&nbsp;;
         </li>
         <li>
           réaliser une estimation indicative des économies éventuellement
@@ -184,8 +187,8 @@ export default function ConfidentialitePage() {
       <SubTitle>Votre demande de service</SubTitle>
       <p>
         Lorsque le traitement de certaines informations est nécessaire pour
-        répondre à votre demande de comparaison et identifier les offres
-        susceptibles de correspondre à votre situation.
+        répondre à votre demande de mise en relation et l’orienter vers les
+        courtiers partenaires adaptés à votre situation.
       </p>
 
       <SubTitle>Notre intérêt légitime</SubTitle>
@@ -246,8 +249,8 @@ export default function ConfidentialitePage() {
       <p>
         Lorsque vous cochez la case de consentement présente dans notre
         formulaire, vous acceptez expressément d’être contacté(e) par Couverture
-        Mutuelle et ses partenaires afin de recevoir et comparer des offres de
-        complémentaire santé.
+        Mutuelle et ses courtiers partenaires afin d’être conseillé(e) et de
+        recevoir des offres de complémentaire santé.
       </p>
       <p>
         Selon les modalités indiquées lors de la collecte, vous pouvez être

@@ -70,7 +70,7 @@ export function StepConfirmation() {
       </h2>
       <p className="mx-auto mt-2 max-w-md text-sm font-medium leading-snug text-zinc-700 sm:text-base">
         Un conseiller Couverture Mutuelle va vous appeler dans quelques minutes
-        pour finaliser votre comparaison et vous présenter vos offres.
+        pour faire le point avec vous et vous présenter vos offres.
       </p>
 
       <div className="mx-auto mt-5 max-w-md rounded-2xl border border-brand/20 bg-brand-soft/60 px-4 py-4 text-left text-[#3b0764] sm:px-5">

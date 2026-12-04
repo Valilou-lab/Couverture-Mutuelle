@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import type { FormStepId } from "@/components/form/types";
 import { SeniorQuoteForm } from "@/components/form/SeniorQuoteForm";
 import { SeniorFooter } from "@/components/landing/senior/SeniorFooter";
@@ -18,7 +18,7 @@ import { HomeLpBelowForm } from "./HomeLpBelowForm";
 
 const FAQ = [
   {
-    question: "Le comparatif est-il vraiment gratuit ?",
+    question: "Le service est-il vraiment gratuit ?",
     answer: "Oui, entièrement gratuit et sans engagement.",
   },
   {
@@ -27,7 +27,7 @@ const FAQ = [
       "Non. Nous vous mettons en relation avec des partenaires qui comparent les offres pour vous.",
   },
   {
-    question: "Puis-je comparer si j’ai déjà une mutuelle ?",
+    question: "Puis-je faire le point si j’ai déjà une mutuelle ?",
     answer: "Oui. Après un an de contrat, vous pouvez changer à tout moment.",
   },
   {
@@ -57,10 +57,13 @@ function isPastFirstQuestion(
 export function HomeLanding({
   desktopBlurBackdrop = false,
   className,
+  editorial = null,
 }: {
   /** Homepage (`/`) only — kept for the mobile title spacing; desktop no longer uses the photo. */
   desktopBlurBackdrop?: boolean;
   className?: string;
+  /** Extra blocks before the footer. Omitted on /tiktok so that landing stays unchanged. */
+  editorial?: ReactNode;
 } = {}) {
   const [formFocused, setFormFocused] = useState(false);
 
@@ -151,6 +154,7 @@ export function HomeLanding({
         ) : null}
       </div>
 
+      {editorial}
       <SeniorFooter />
     </div>
   );

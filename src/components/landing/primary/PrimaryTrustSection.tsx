@@ -96,7 +96,7 @@ function GearIcon() {
 const TRUST_CARDS = [
   {
     title: "Service gratuit et sans engagement",
-    text: "Comparez les offres en toute tranquillité, sans frais et sans obligation de souscrire.",
+    text: "Faites le point en toute tranquillité, sans frais et sans obligation de souscrire.",
     icon: StarIcon,
   },
   {

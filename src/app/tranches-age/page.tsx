@@ -10,7 +10,7 @@ const inter = Inter({
 
 const TITLE = "Votre tarif mutuelle selon votre âge — Couverture Mutuelle";
 const DESCRIPTION =
-  "55 ans et plus : comparez gratuitement les tarifs de mutuelle santé selon votre tranche d’âge. Service sans engagement.";
+  "55 ans et plus : faites le point gratuitement sur votre tarif de mutuelle santé selon votre tranche d’âge, avec un courtier ORIAS. Service sans engagement.";
 
 /**
  * Paid landing for the Meta ad « A01 | Tranches d’âge ».

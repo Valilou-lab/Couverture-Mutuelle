@@ -27,7 +27,7 @@ export function HomeWhy() {
         />
         <div className="grid gap-4">
           <h2 id="pourquoi-titre" className={`${H2} min-[860px]:text-left`}>
-            Pourquoi comparer votre mutuelle maintenant&nbsp;?
+            Pourquoi faire le point sur votre mutuelle maintenant&nbsp;?
           </h2>
           <ul className="m-0 grid list-none gap-3 p-0">
             {REASONS.map((reason) => (

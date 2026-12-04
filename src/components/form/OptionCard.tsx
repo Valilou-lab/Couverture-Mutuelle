@@ -112,6 +112,11 @@ export function OptionCard({
       );
     }
     if (layout === "stack") {
+      // Keep a light selected surface so mask pictos (bg-current) stay visible.
+      // Solid brand fill + text-white disappears under .lp-v2-type desktop CSS
+      // which forces white button backgrounds.
+      const stackSelected =
+        "rounded-[18px] border-[2.5px] border-brand bg-brand-muted text-[#3b0764] shadow-[0_0_0_3px_rgba(98,41,208,0.18)]";
       return (
         <button
           type="button"
@@ -123,18 +128,16 @@ export function OptionCard({
               ? taDeskTone
               : redesign
                 ? selected
-                  ? REDESIGN_BTN_SELECTED
+                  ? stackSelected
                   : REDESIGN_BTN
                 : selected
-                  ? "rounded-[18px] border-2 border-brand bg-brand-muted text-[#3b0764] shadow-[0_0_0_3px_rgba(98,41,208,0.18)]"
+                  ? stackSelected
                   : "rounded-[18px] border-2 border-brand-muted bg-white text-[#3b0764] hover:border-brand hover:bg-[#f8f6ff]"
           } ${className ?? ""}`}
         >
           {icon ? (
             <span
-              className={`inline-flex h-8 w-8 items-center justify-center ${
-                selected && redesign ? "text-white" : "text-brand"
-              }`}
+              className="inline-flex h-8 w-8 items-center justify-center text-brand"
               aria-hidden="true"
             >
               {icon}
@@ -252,6 +255,9 @@ export function OptionCard({
       );
     }
 
+    const stackSelectedTone =
+      "rounded-[18px] border-[2.5px] border-brand bg-brand-muted text-[#3b0764] shadow-[0_0_0_3px_rgba(98,41,208,0.18)]";
+
     return (
       <button
         type="button"
@@ -259,7 +265,11 @@ export function OptionCard({
         disabled={disabled}
         aria-pressed={selected}
         className={`relative flex h-full min-h-[3.75rem] overflow-hidden transition duration-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-14 ${
-          selected ? REDESIGN_BTN_SELECTED : REDESIGN_BTN
+          selected
+            ? isStack
+              ? stackSelectedTone
+              : REDESIGN_BTN_SELECTED
+            : REDESIGN_BTN
         } mx-auto w-[88%] sm:mx-0 sm:w-full ${layoutClass} ${className ?? ""}`}
       >
         {icon ? (
@@ -267,7 +277,8 @@ export function OptionCard({
             className={
               iconClassName ??
               (isStack
-                ? `inline-flex h-6 items-center justify-center sm:h-7 ${selected ? "text-white" : "text-brand"}`
+                ? // Stack care pictos use bg-current masks — never flip to white.
+                  "inline-flex h-6 items-center justify-center text-brand sm:h-7"
                 : isRow
                   ? `inline-flex h-6 w-6 shrink-0 items-center justify-center sm:h-7 sm:w-7 ${selected ? "text-white" : "text-brand"}`
                   : `pointer-events-none absolute left-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center sm:left-3 sm:h-8 sm:w-8 ${selected ? "text-white" : "text-brand"}`)
