@@ -37,6 +37,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: absoluteUrl("/qui-sommes-nous"),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
   ];
 
   const guidePages: MetadataRoute.Sitemap = guidesReadyToIndex()

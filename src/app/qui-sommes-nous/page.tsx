@@ -16,8 +16,6 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/qui-sommes-nous" },
-  // Photos d’équipe encore absentes : la page reste noindex.
-  robots: { index: false, follow: true },
 };
 
 export default function QuiSommesNousPage() {

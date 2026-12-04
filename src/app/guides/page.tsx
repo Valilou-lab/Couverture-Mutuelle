@@ -4,8 +4,7 @@ import { ContentPage } from "@/components/site/ContentPage";
 import { ARTICLES, guidesReadyToIndex } from "@/content/articles";
 import { GUIDE_RUBRICS } from "@/content/guides";
 
-const TITLE =
-  "Guides mutuelle senior : comprendre, comparer ses garanties, changer | Couverture Mutuelle";
+const TITLE = "Guides mutuelle senior | Couverture Mutuelle";
 const DESCRIPTION =
   "Des guides clairs pour comprendre votre mutuelle, réagir à une hausse de tarif et savoir ce qui est remboursé en dentaire, optique ou hospitalisation.";
 

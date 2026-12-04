@@ -12,6 +12,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  title: "Mutuelle senior : faites le point gratuitement | Couverture Mutuelle",
   alternates: { canonical: "/" },
 };
 

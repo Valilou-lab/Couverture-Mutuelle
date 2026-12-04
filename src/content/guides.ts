@@ -2,7 +2,7 @@ export const GUIDE_RUBRICS = [
   {
     slug: "comprendre-sa-mutuelle",
     title: "Comprendre sa mutuelle",
-    seoTitle: "Comprendre sa mutuelle : BR, 100 % Santé, garanties expliquées",
+    seoTitle: "Comprendre sa mutuelle : BR et 100 % Santé",
     description:
       "300 % BR, ticket modérateur, contrat responsable : les termes de votre mutuelle expliqués simplement, avec des exemples.",
     summary:
@@ -13,8 +13,7 @@ export const GUIDE_RUBRICS = [
   {
     slug: "changer-de-mutuelle",
     title: "Changer de mutuelle",
-    seoTitle:
-      "Changer de mutuelle senior : résiliation, hausse de tarif, démarches",
+    seoTitle: "Changer de mutuelle senior : démarches",
     description:
       "Résilier à tout moment après un an, réagir à une augmentation, éviter une période sans couverture : les démarches pas à pas.",
     summary:
@@ -25,8 +24,7 @@ export const GUIDE_RUBRICS = [
   {
     slug: "soins-seniors",
     title: "Soins des seniors",
-    seoTitle:
-      "Remboursements dentaire, optique, audition, hôpital après 60 ans",
+    seoTitle: "Soins après 60 ans : ce qui est remboursé",
     description:
       "Implants, prothèses, lunettes, appareils auditifs, hospitalisation : ce que rembourse la Sécurité sociale, ce que paie la mutuelle et ce qui reste à votre charge.",
     summary:
@@ -37,8 +35,7 @@ export const GUIDE_RUBRICS = [
   {
     slug: "budget",
     title: "Budget et aides",
-    seoTitle:
-      "Prix d’une mutuelle senior et aides : CSS, économies, bons réflexes",
+    seoTitle: "Prix d’une mutuelle senior et aides (CSS)",
     description:
       "Combien coûte une mutuelle après 60 ans, qui peut bénéficier de la Complémentaire santé solidaire, et comment payer moins sans perdre en couverture.",
     summary:
