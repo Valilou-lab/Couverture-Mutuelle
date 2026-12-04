@@ -113,6 +113,12 @@ export function HomeEditorial() {
           Gratuit et sans engagement. Couverture Mutuelle n’est ni assureur ni
           courtier.
         </p>
+        <Link
+          href="/comment-ca-marche"
+          className="mt-4 inline-flex text-sm font-semibold text-[#6d28d9] hover:underline"
+        >
+          Comment ça marche, en détail
+        </Link>
       </section>
 
       <section aria-labelledby="accueil-rubriques" className="bg-[#faf8ff]">
@@ -139,12 +145,20 @@ export function HomeEditorial() {
               </li>
             ))}
           </ul>
-          <Link
-            href="/guides"
-            className="mt-6 inline-flex text-sm font-semibold text-[#6d28d9] hover:underline"
-          >
-            Voir tous les guides →
-          </Link>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
+            <Link
+              href="/guides"
+              className="inline-flex text-sm font-semibold text-[#6d28d9] hover:underline"
+            >
+              Voir tous les guides →
+            </Link>
+            <Link
+              href="/lexique"
+              className="inline-flex text-sm font-semibold text-[#6d28d9] hover:underline"
+            >
+              Les mots de la mutuelle expliqués
+            </Link>
+          </div>
         </div>
       </section>
 

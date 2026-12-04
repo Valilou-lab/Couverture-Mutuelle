@@ -5,6 +5,8 @@ import type { FormStepId } from "@/components/form/types";
 import { SeniorQuoteForm } from "@/components/form/SeniorQuoteForm";
 import { SeniorFooter } from "@/components/landing/senior/SeniorFooter";
 import { SeniorHeader } from "@/components/landing/senior/SeniorHeader";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import { TranchesAgeDesktopAside } from "@/components/landing/senior/TranchesAgeDesktopAside";
 import {
   RacCta,
@@ -58,12 +60,18 @@ export function HomeLanding({
   desktopBlurBackdrop = false,
   className,
   editorial = null,
+  siteHome = false,
 }: {
   /** Homepage (`/`) only — kept for the mobile title spacing; desktop no longer uses the photo. */
   desktopBlurBackdrop?: boolean;
   className?: string;
   /** Extra blocks before the footer. Omitted on /tiktok so that landing stays unchanged. */
   editorial?: ReactNode;
+  /**
+   * Real site homepage: shared header/footer, one H1, no duplicate
+   * how-it-works or FAQ. `/tiktok` leaves this false.
+   */
+  siteHome?: boolean;
 } = {}) {
   const [formFocused, setFormFocused] = useState(false);
 
@@ -80,33 +88,38 @@ export function HomeLanding({
         className ? ` ${className}` : ""
       }`}
     >
+      {siteHome ? <SiteHeader /> : null}
       <div className="lg:grid lg:grid-cols-2 lg:items-stretch">
         <div className="min-w-0 lg:bg-white">
           <div className="bg-[#ede9fe]">
-            <SeniorHeader
-              bordered={false}
-              logoCentered
-              showWhatsApp={false}
-              showLogo={false}
-              backgroundClassName="bg-transparent"
-            />
-            <div className="lg:hidden">
+            {siteHome ? null : (
+              <SeniorHeader
+                bordered={false}
+                logoCentered
+                showWhatsApp={false}
+                showLogo={false}
+                backgroundClassName="bg-transparent"
+              />
+            )}
+            <div className={siteHome ? undefined : "lg:hidden"}>
               <div className="mx-auto w-full max-w-[640px] px-4 min-[700px]:max-w-[1000px]">
                 <HomeHeroTitles
                   className={desktopBlurBackdrop ? "pb-2" : undefined}
                 />
               </div>
             </div>
-            <div className="hidden px-6 pb-3 pt-4 text-center lg:block xl:px-10 xl:pt-5">
-              <h1 className={DESKTOP_H1}>
-                <span className="block text-zinc-900">
-                  Le bon tarif pour votre mutuelle
-                </span>
-                <span className="block text-[#9b4ff0]">
-                  sans perdre les garanties qui comptent
-                </span>
-              </h1>
-            </div>
+            {siteHome ? null : (
+              <div className="hidden px-6 pb-3 pt-4 text-center lg:block xl:px-10 xl:pt-5">
+                <h1 className={DESKTOP_H1}>
+                  <span className="block text-zinc-900">
+                    Le bon tarif pour votre mutuelle
+                  </span>
+                  <span className="block text-[#9b4ff0]">
+                    sans perdre les garanties qui comptent
+                  </span>
+                </h1>
+              </div>
+            )}
           </div>
 
           <section className="bg-white">
@@ -129,7 +142,7 @@ export function HomeLanding({
           <div className="hidden bg-white px-4 pb-2 pt-2 lg:block xl:px-8">
             <HomeFormTrustButtons />
           </div>
-          {!formFocused ? (
+          {!siteHome && !formFocused ? (
             <div className="hidden bg-[#ede9fe] px-4 pb-6 pt-0 lg:block xl:px-8">
               <HomeHowItWorksSchema headingId="comment-ca-se-passe-schema-desktop" />
             </div>
@@ -139,14 +152,19 @@ export function HomeLanding({
         <TranchesAgeDesktopAside />
       </div>
 
-      <div className="hidden bg-white px-6 pb-16 lg:block xl:px-10">
-        <RacFaq headingId="faq-titre-desktop" items={FAQ} />
-        <RacCta label="DEVIS GRATUIT" />
-      </div>
+      {siteHome ? null : (
+        <div className="hidden bg-white px-6 pb-16 lg:block xl:px-10">
+          <RacFaq headingId="faq-titre-desktop" items={FAQ} />
+          <RacCta label="DEVIS GRATUIT" />
+        </div>
+      )}
 
       <div className="lg:hidden">
-        <HomeLpBelowForm howItWorksPastel showHowItWorks={!formFocused} />
-        {!formFocused ? (
+        <HomeLpBelowForm
+          howItWorksPastel
+          showHowItWorks={!siteHome && !formFocused}
+        />
+        {!siteHome && !formFocused ? (
           <div className="mx-auto w-full max-w-[640px] px-4 pb-12 min-[700px]:max-w-[1000px]">
             <RacFaq items={FAQ} />
             <RacCta label="MON DEVIS GRATUIT" />
@@ -155,7 +173,7 @@ export function HomeLanding({
       </div>
 
       {editorial}
-      <SeniorFooter />
+      {siteHome ? <SiteFooter /> : <SeniorFooter />}
     </div>
   );
 }

@@ -8,7 +8,7 @@ const LINKS = [
   { href: "/qui-sommes-nous", label: "Qui sommes-nous" },
 ] as const;
 
-export function ContentHeader() {
+export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-[#ede9fe] bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">

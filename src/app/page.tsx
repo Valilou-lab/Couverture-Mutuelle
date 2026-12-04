@@ -44,6 +44,7 @@ export default function Home() {
         desktopBlurBackdrop
         className={`${inter.variable} lp-v2-type`}
         editorial={<HomeEditorial />}
+        siteHome
       />
     </>
   );

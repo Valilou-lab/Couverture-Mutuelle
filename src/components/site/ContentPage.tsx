@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ContentHeader } from "@/components/site/ContentHeader";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import { Footer } from "@/components/landing/Footer";
 
 export function ContentPage({
@@ -15,7 +15,7 @@ export function ContentPage({
 }) {
   return (
     <>
-      <ContentHeader />
+      <SiteHeader />
       <main
         className={`mx-auto w-full flex-1 px-4 py-12 sm:px-6 sm:py-16 ${
           wide ? "max-w-6xl" : "max-w-3xl"
