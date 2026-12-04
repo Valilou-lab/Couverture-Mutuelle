@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { initialFormData, type QuoteFormData } from "@/components/form/types";
 import {
-  buildUtmLandingPageUrl,
+  buildConsentLandingPageUrl,
   buildVertiklFields,
 } from "@/lib/vertikl/build-payload";
 import {
@@ -151,47 +151,44 @@ describe("V2 Vertikl core fields (precheck ↔ acquire)", () => {
   });
 });
 
-describe("buildUtmLandingPageUrl", () => {
-  it("keeps the page address and utm_* only (no fbclid / gclid)", () => {
-    const url = buildUtmLandingPageUrl({
+describe("buildConsentLandingPageUrl", () => {
+  it("sends origin and pathname only, even when the visit has UTMs", () => {
+    const url = buildConsentLandingPageUrl({
       landingPageUrl:
-        "https://www.couverturemutuelle.fr/?utm_source=fb&fbclid=IwAR123&gclid=abc",
+        "https://www.couverturemutuelle.fr/mutuelle-senior?utm_source=fb&utm_medium=paid_social&utm_campaign=test_creas_oct2026&utm_content=19_tortue_1970&fbclid=IwAR123",
       acquisition: {
         utm_source: "fb",
         utm_medium: "paid_social",
-        utm_campaign: "novembre_lp_2026",
-        utm_content: "1_tranches_age",
+        utm_campaign: "test_creas_oct2026",
+        utm_content: "19_tortue_1970",
         fbclid: "IwAR123",
         gclid: "abc",
       },
     });
-    assert.equal(
-      url,
-      "https://www.couverturemutuelle.fr/?utm_source=fb&utm_medium=paid_social&utm_campaign=novembre_lp_2026&utm_content=1_tranches_age",
-    );
+    assert.equal(url, "https://www.couverturemutuelle.fr/mutuelle-senior");
   });
 
-  it("sends the bare page address when there are no UTMs", () => {
+  it("sends the bare page address when the query has only a click id", () => {
     assert.equal(
-      buildUtmLandingPageUrl({
+      buildConsentLandingPageUrl({
         landingPageUrl: "https://www.couverturemutuelle.fr/mutuelle-senior?fbclid=x",
       }),
       "https://www.couverturemutuelle.fr/mutuelle-senior",
     );
   });
 
-  it("ignores non-string values from the request body", () => {
+  it("ignores acquisition values from the request body", () => {
     assert.equal(
-      buildUtmLandingPageUrl({
+      buildConsentLandingPageUrl({
         landingPageUrl: "https://www.couverturemutuelle.fr/",
         acquisition: { utm_source: 42, utm_content: "a07" } as never,
       }),
-      "https://www.couverturemutuelle.fr/?utm_content=a07",
+      "https://www.couverturemutuelle.fr/",
     );
   });
 
   it("returns undefined without any page URL", () => {
-    assert.equal(buildUtmLandingPageUrl(undefined), undefined);
+    assert.equal(buildConsentLandingPageUrl(undefined), undefined);
   });
 
   it("is an allowed acquire extra, not an unknown key", () => {

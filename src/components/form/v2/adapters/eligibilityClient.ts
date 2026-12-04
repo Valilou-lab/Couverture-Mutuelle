@@ -20,8 +20,8 @@ export class EligibilityClientError extends Error {
 }
 
 /**
- * Same first-touch page + UTMs as the acquire call (`leadClient.ts`), so both
- * Vertikl calls carry the same `consent_landing_page_url`.
+ * Same first-touch page as the acquire call (`leadClient.ts`), so both
+ * Vertikl calls carry the same `consent_landing_page_url` (no query string).
  */
 function withLandingContext(
   payload: EligibilityRequestPayload,

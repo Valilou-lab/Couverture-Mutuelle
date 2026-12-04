@@ -34,7 +34,7 @@ import type {
 } from "@/lib/v2/lead-types";
 import { resolveV2PartnersFromIds } from "@/lib/v2/partners-registry";
 import {
-  buildUtmLandingPageUrl,
+  buildConsentLandingPageUrl,
   buildVertiklFields,
 } from "@/lib/vertikl/build-payload";
 import { sendLeadToVertikl } from "@/lib/vertikl/client";
@@ -395,17 +395,15 @@ export async function POST(request: NextRequest) {
     return failure(500, "LEAD_SUBMISSION_FAILED", "LEAD_SUBMISSION_FAILED");
   }
 
-  // Landing URL + utm_* (no fbclid / gclid / ids). Reuse the exact value sent
-  // on the precheck (carried in the eligibility token) so Vertikl gets the
-  // same consent_landing_page_url on both calls. Recompute only for tokens
-  // issued before this field existed.
+  // Reuse the exact page address sent on the precheck. Recompute only for
+  // tokens issued before this field existed.
   const precheckLandingUrl = tokenResult.payload.landingUrl;
-  const utmLandingPageUrl =
+  const consentLandingPageUrl =
     typeof precheckLandingUrl === "string"
       ? precheckLandingUrl
-      : buildUtmLandingPageUrl(meta);
-  if (utmLandingPageUrl) {
-    fields.consent_landing_page_url = utmLandingPageUrl;
+      : buildConsentLandingPageUrl(meta);
+  if (consentLandingPageUrl) {
+    fields.consent_landing_page_url = consentLandingPageUrl;
   } else {
     delete fields.consent_landing_page_url;
   }

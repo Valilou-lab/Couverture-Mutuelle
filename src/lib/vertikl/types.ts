@@ -95,8 +95,7 @@ export type VertiklLeadFields = {
   /** Optional — savings calculator only. */
   time_insured?: VertiklTimeInsured;
   /**
-   * Optional — landing page address + utm_* only (no fbclid / gclid / ids).
-   * This is where Vertikl shows the Meta UTMs of each lead.
+   * Optional — landing page address only (origin + pathname, no query string).
    */
   consent_landing_page_url?: string;
 };

@@ -11,7 +11,7 @@ import {
 } from "@/lib/phone-verify-proof";
 import { createV2EligibilityToken } from "@/lib/v2/eligibility-token";
 import { mapVertiklBuyerToDisplay } from "@/lib/v2/vertikl-buyer-map";
-import { buildUtmLandingPageUrl } from "@/lib/vertikl/build-payload";
+import { buildConsentLandingPageUrl } from "@/lib/vertikl/build-payload";
 import {
   buildVertiklRuntimeDiag,
   storePrecheckFieldsSnapshot,
@@ -182,8 +182,8 @@ export async function POST(request: NextRequest) {
       typeof body.alreadyInsured === "string" ? body.alreadyInsured : "",
   };
 
-  // Landing URL + utm_* only (no fbclid / gclid / ids), identical to acquire.
-  const utmLandingPageUrl = buildUtmLandingPageUrl({
+  // Origin + pathname only. Same value is stored and reused on acquire.
+  const consentLandingPageUrl = buildConsentLandingPageUrl({
     landingPageUrl:
       typeof body.landingPageUrl === "string"
         ? body.landingPageUrl.slice(0, 2000)
@@ -197,8 +197,8 @@ export async function POST(request: NextRequest) {
         ? (body.acquisition as Record<string, string>)
         : undefined,
   });
-  const precheckFields = utmLandingPageUrl
-    ? { ...fields, consent_landing_page_url: utmLandingPageUrl }
+  const precheckFields = consentLandingPageUrl
+    ? { ...fields, consent_landing_page_url: consentLandingPageUrl }
     : fields;
 
   const precheck = await runVertiklPrecheck({
@@ -288,7 +288,7 @@ export async function POST(request: NextRequest) {
     partnerIds: mappedPartnerIds,
     criteria,
     fieldsSnap: precheckFieldsSnap,
-    landingUrl: utmLandingPageUrl ?? "",
+    landingUrl: consentLandingPageUrl ?? "",
   });
 
   return NextResponse.json({
