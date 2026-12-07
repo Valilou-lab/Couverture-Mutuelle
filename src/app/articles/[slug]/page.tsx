@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LegalPage } from "@/components/landing/LegalPage";
+import { ArticleBody } from "@/components/content/ArticleBody";
+import { ArticleCta } from "@/components/content/ArticleCta";
+import { ContentPage } from "@/components/site/ContentPage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ARTICLES, getArticle } from "@/content/articles";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
@@ -90,7 +92,7 @@ export default async function ArticlePage({ params }: PageProps) {
   };
 
   return (
-    <LegalPage title={article.title}>
+    <ContentPage title={article.title}>
       <JsonLd data={jsonLd} />
       <p className="text-xs font-medium text-zinc-500">
         Lecture {article.readingTime} · Mis à jour le{" "}
@@ -103,9 +105,10 @@ export default async function ArticlePage({ params }: PageProps) {
           })}
         </time>
       </p>
-      {article.content.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
-      ))}
-    </LegalPage>
+      <div className="mt-6 space-y-4 text-sm leading-relaxed text-zinc-600 sm:text-[15px] [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
+        <ArticleBody blocks={article.content} />
+      </div>
+      <ArticleCta title="Besoin d’y voir clair sur votre contrat ?" />
+    </ContentPage>
   );
 }
