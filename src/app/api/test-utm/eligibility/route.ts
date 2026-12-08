@@ -270,6 +270,27 @@ export async function POST(request: NextRequest) {
   }
 
   // RESERVED
+  // /test_utm safety: test leads must never reach a real broker. If Vertikl
+  // reserves any buyer other than the test buyer "Fiore", stop here: no
+  // consent screen, no finalization (the reservation simply expires, nothing
+  // is acquired or sold). Buyers are never filtered (Vertikl rule).
+  const realBuyers = precheck.buyers.filter(
+    (buyer) => !isFioreTestBuyerName(buyer.name),
+  );
+  if (realBuyers.length > 0) {
+    console.warn("[api/test-utm/eligibility] real buyer reserved, test stopped", {
+      precheckId: precheck.precheckId,
+      buyers: precheck.buyers,
+      consentLandingPageUrl: consentLandingPageUrl ?? null,
+    });
+    return NextResponse.json({
+      eligible: false,
+      status: "no_eligible_partner",
+      partners: [],
+      eligibilityToken: null,
+      reason: "test_utm_real_buyer_blocked",
+    });
+  }
   // /test_utm only: Romain's test buyer "Fiore" is accepted on this page.
   const mappedBuyers = precheck.buyers.map((buyer) => {
     const mapped = mapVertiklBuyerToDisplay(buyer);
