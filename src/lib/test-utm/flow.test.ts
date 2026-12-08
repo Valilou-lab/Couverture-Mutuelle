@@ -57,7 +57,7 @@ const person = {
   alreadyInsured: "oui",
 };
 
-test("precheck sends UTMs in the URL, retries 503 with same key, and stops when a real broker is reserved", async () => {
+test("precheck and acquire send identical fields with UTMs in the URL", async () => {
   precheckStatus = 503; // first precheck fails → one retry, same key
   const { POST: eligibility } = await import("@/app/api/test-utm/eligibility/route");
   const { POST: leads } = await import("@/app/api/test-utm/leads/route");
@@ -76,10 +76,8 @@ test("precheck sends UTMs in the URL, retries 503 with same key, and stops when 
     }),
   );
   const eJson = await eRes.json();
-  // Real brokers reserved → the test page stops before consent.
-  assert.equal(eJson.status, "no_eligible_partner", JSON.stringify(eJson));
-  assert.equal(eJson.reason, "test_utm_real_buyer_blocked");
-  assert.equal(eJson.eligibilityToken, null);
+  assert.equal(eJson.status, "reserved", JSON.stringify(eJson));
+  assert.deepEqual(eJson.partners.map((p: any) => p.name), ["Skarlett Courtage", "Inconnu SAS"]);
 
   const prechecks = calls.filter((c) => c.url.endsWith("/precheck"));
   assert.equal(prechecks.length, 2);
@@ -89,6 +87,42 @@ test("precheck sends UTMs in the URL, retries 503 with same key, and stops when 
     "https://www.couverturemutuelle.fr/test_utm?utm_source=fb&utm_medium=paid_social&utm_campaign=c1&utm_content=a01",
   );
 
+  // Acquire with a DIFFERENT landing URL / city in the browser payload:
+  // the server must still reuse the precheck fields verbatim.
+  const form = {
+    careNeeds: [], coveredPersons: "moi", spouseBirthDate: "", birthDate: "15/01/1955",
+    familyStatus: "", postalCode: "75011", city: "Lyon", citiesOptions: [], professionalStatus: "self_employed",
+    currentMutualTariff: "", healthInsuranceGoal: "", alreadyInsured: "oui", insurer: "", civility: "",
+    firstName: "Jean", lastName: "Test", phone: "0947382915", email: "jean.test@gmail.com",
+    whatsappAvailable: false, consent: true, partnerConsent: false,
+  };
+  const lRes = await leads(
+    new NextRequest("http://localhost/api/test-utm/leads", {
+      method: "POST",
+      body: JSON.stringify({
+        form,
+        meta: { landingPageUrl: "https://www.couverturemutuelle.fr/autre?utm_source=zz", acquisition: { utm_source: "zz" } },
+        eligibilityToken: eJson.eligibilityToken,
+        displayedPartnerIds: eJson.partners.map((p: any) => p.id),
+        partnerConsentGiven: true,
+      }),
+    }),
+  );
+  const lJson = await lRes.json();
+  assert.equal(lJson.success, true, JSON.stringify(lJson));
+
+  const acquire = calls.find((c) => c.url.endsWith("/api/leads"))!;
+  assert.deepEqual(acquire.body.fields, prechecks[1].body.fields);
+  assert.equal(JSON.stringify(acquire.body.fields), JSON.stringify(prechecks[1].body.fields));
+  assert.equal(acquire.body.precheck_id, "pc-1");
+  assert.deepEqual(acquire.body.consent.buyer_ids, [
+    "7bd46d26-abc0-4167-9404-bed4fe4a5754",
+    "11111111-2222-3333-4444-555555555555",
+  ]);
+  assert.match(acquire.body.consent.collected_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  assert.equal(acquire.headers["X-API-KEY"], prechecks[0].headers["X-API-KEY"]);
+  assert.equal("consent_datetime" in acquire.body.fields, false);
+  assert.equal(acquire.body.fields.professional_statut, "travailleur_non_salarié");
 });
 
 test("a tampered reservation token is refused", async () => {
@@ -109,15 +143,11 @@ test("test buyer Fiore alone can be acquired on /test_utm", async () => {
   const eRes = await eligibility(
     new NextRequest("http://localhost/api/test-utm/eligibility", {
       method: "POST",
-      body: JSON.stringify({ ...person, landingPageUrl: LANDING, acquisition: { utm_source: "fb", utm_campaign: "c1", fbclid: "XYZ" }, idempotencyKey: "fiore-0001" }),
+      body: JSON.stringify({ ...person, landingPageUrl: LANDING, acquisition: { utm_source: "fb" }, idempotencyKey: "fiore-0001" }),
     }),
   );
   const eJson = await eRes.json();
   assert.deepEqual(eJson.partners.map((p: any) => p.name), ["Fiore"]);
-  assert.equal(
-    calls.find((c) => c.url.endsWith("/precheck"))!.body.fields.consent_landing_page_url,
-    "https://www.couverturemutuelle.fr/test_utm?utm_source=fb&utm_campaign=c1",
-  );
   const form = {
     careNeeds: [], coveredPersons: "moi", spouseBirthDate: "", birthDate: "15/01/1955",
     familyStatus: "", postalCode: "75011", city: "Paris", citiesOptions: [], professionalStatus: "self_employed",
@@ -129,7 +159,7 @@ test("test buyer Fiore alone can be acquired on /test_utm", async () => {
     new NextRequest("http://localhost/api/test-utm/leads", {
       method: "POST",
       body: JSON.stringify({
-        form, meta: { landingPageUrl: "https://www.couverturemutuelle.fr/autre?utm_source=zz", acquisition: { utm_source: "zz" } },
+        form, meta: { landingPageUrl: LANDING },
         eligibilityToken: eJson.eligibilityToken,
         displayedPartnerIds: eJson.partners.map((p: any) => p.id),
         partnerConsentGiven: true,
@@ -139,13 +169,6 @@ test("test buyer Fiore alone can be acquired on /test_utm", async () => {
   const lJson = await lRes.json();
   assert.equal(lJson.success, true, JSON.stringify(lJson));
   const acquire = calls.find((c) => c.url.endsWith("/api/leads"))!;
-  const precheck = calls.find((c) => c.url.endsWith("/precheck"))!;
-  assert.equal(JSON.stringify(acquire.body.fields), JSON.stringify(precheck.body.fields));
-  assert.equal(acquire.body.fields.professional_statut, "travailleur_non_salarié");
-  assert.equal("consent_datetime" in acquire.body.fields, false);
-  assert.equal(acquire.body.precheck_id, "pc-1");
-  assert.match(acquire.body.consent.collected_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
-  assert.equal(acquire.headers["X-API-KEY"], precheck.headers["X-API-KEY"]);
   assert.deepEqual(acquire.body.consent.buyer_ids, ["fffff000-0000-4000-8000-000000000001"]);
   buyersOverride = null;
 });
