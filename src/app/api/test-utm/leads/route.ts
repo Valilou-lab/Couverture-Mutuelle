@@ -36,6 +36,10 @@ import { resolveV2PartnersFromIds } from "@/lib/v2/partners-registry";
 import { acquireTestUtmLead } from "@/lib/test-utm/vertikl-acquire";
 import { unwrapTestUtmReservation } from "@/lib/test-utm/reservation";
 import {
+  FIORE_TEST_PARTNER,
+  FIORE_TEST_PARTNER_ID,
+} from "@/lib/test-utm/test-buyers";
+import {
   buildSafeFieldsSnapshot,
   buildVertiklRuntimeDiag,
   compareFieldsSnapshots,
@@ -318,7 +322,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const partners = resolveV2PartnersFromIds(tokenResult.payload.partnerIds);
+  const partners = [
+    ...resolveV2PartnersFromIds(tokenResult.payload.partnerIds),
+    // /test_utm only: Romain's test buyer "Fiore".
+    ...(reservation.localPartnerIds.includes(FIORE_TEST_PARTNER_ID)
+      ? [FIORE_TEST_PARTNER]
+      : []),
+  ];
   if (partners.length === 0) {
     return failure(
       400,
@@ -330,6 +340,7 @@ export async function POST(request: NextRequest) {
   const tokenIdSet = new Set<string>([
     ...tokenResult.payload.partnerIds,
     ...tokenResult.payload.buyerIds,
+    ...reservation.localPartnerIds,
   ]);
   const displayed = Array.isArray(body.displayedPartnerIds)
     ? body.displayedPartnerIds.filter(

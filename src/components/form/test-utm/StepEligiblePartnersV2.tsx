@@ -95,7 +95,8 @@ function StepEligiblePartnersV2Redesign({
       registered && isV2PartnerDistributable(registered) ? registered : null;
     return {
       id: partner.id,
-      name: distributable?.name ?? partner.name,
+      // Vertikl rule: show exactly the names returned by the precheck.
+      name: partner.name || distributable?.name || "",
       logoSrc: getV2PartnerLogoSrc(partner.id, partner.name),
       privacyUrl: getV2PartnerPrivacyPolicyUrl(partner.id),
     };

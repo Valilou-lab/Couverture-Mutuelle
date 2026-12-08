@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * /test_utm — simulated two-step Vertikl flow (fetch mocked, nothing sent).
  * Run: npx tsx --conditions=react-server --test src/lib/test-utm/flow.test.ts
@@ -12,6 +13,7 @@ process.env.VERTIKL_API_MODE = "production";
 type Call = { url: string; headers: Record<string, string>; body: any };
 const calls: Call[] = [];
 let precheckStatus = 200;
+let buyersOverride: { id: string; name: string }[] | null = null;
 
 globalThis.fetch = (async (url: string, init: RequestInit) => {
   const body = JSON.parse(String(init.body));
@@ -26,7 +28,7 @@ globalThis.fetch = (async (url: string, init: RequestInit) => {
         status: "RESERVED",
         precheck_id: "pc-1",
         expires_at: new Date(Date.now() + 120_000).toISOString(),
-        buyers: [
+        buyers: buyersOverride ?? [
           { id: "7bd46d26-abc0-4167-9404-bed4fe4a5754", name: "Skarlett Courtage" },
           { id: "11111111-2222-3333-4444-555555555555", name: "Inconnu SAS" },
         ],
@@ -131,4 +133,42 @@ test("a tampered reservation token is refused", async () => {
   const forged = Buffer.from(JSON.stringify({ t: "v2e2.x", f: { a: 2 } })).toString("base64url");
   assert.equal(unwrapTestUtmReservation(`tu1.${forged}.${mac}`).ok, false);
   void head;
+});
+
+test("test buyer Fiore alone can be acquired on /test_utm", async () => {
+  buyersOverride = [{ id: "fffff000-0000-4000-8000-000000000001", name: "Fiore" }];
+  calls.length = 0;
+  const { POST: eligibility } = await import("@/app/api/test-utm/eligibility/route");
+  const { POST: leads } = await import("@/app/api/test-utm/leads/route");
+  const eRes = await eligibility(
+    new NextRequest("http://localhost/api/test-utm/eligibility", {
+      method: "POST",
+      body: JSON.stringify({ ...person, landingPageUrl: LANDING, acquisition: { utm_source: "fb" }, idempotencyKey: "fiore-0001" }),
+    }),
+  );
+  const eJson = await eRes.json();
+  assert.deepEqual(eJson.partners.map((p: any) => p.name), ["Fiore"]);
+  const form = {
+    careNeeds: [], coveredPersons: "moi", spouseBirthDate: "", birthDate: "15/01/1955",
+    familyStatus: "", postalCode: "75011", city: "Paris", citiesOptions: [], professionalStatus: "self_employed",
+    currentMutualTariff: "", healthInsuranceGoal: "", alreadyInsured: "oui", insurer: "", civility: "",
+    firstName: "Jean", lastName: "Test", phone: "0947382915", email: "jean.test@gmail.com",
+    whatsappAvailable: false, consent: true, partnerConsent: false,
+  };
+  const lRes = await leads(
+    new NextRequest("http://localhost/api/test-utm/leads", {
+      method: "POST",
+      body: JSON.stringify({
+        form, meta: { landingPageUrl: LANDING },
+        eligibilityToken: eJson.eligibilityToken,
+        displayedPartnerIds: eJson.partners.map((p: any) => p.id),
+        partnerConsentGiven: true,
+      }),
+    }),
+  );
+  const lJson = await lRes.json();
+  assert.equal(lJson.success, true, JSON.stringify(lJson));
+  const acquire = calls.find((c) => c.url.endsWith("/api/leads"))!;
+  assert.deepEqual(acquire.body.consent.buyer_ids, ["fffff000-0000-4000-8000-000000000001"]);
+  buyersOverride = null;
 });

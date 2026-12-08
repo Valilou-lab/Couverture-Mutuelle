@@ -11,6 +11,10 @@ import {
 } from "@/lib/phone-verify-proof";
 import { createV2EligibilityToken } from "@/lib/v2/eligibility-token";
 import { wrapTestUtmReservation } from "@/lib/test-utm/reservation";
+import {
+  FIORE_TEST_PARTNER_ID,
+  isFioreTestBuyerName,
+} from "@/lib/test-utm/test-buyers";
 import { mapVertiklBuyerToDisplay } from "@/lib/v2/vertikl-buyer-map";
 import { buildTestUtmConsentLandingPageUrl as buildConsentLandingPageUrl } from "@/lib/test-utm/consent-landing-url";
 import {
@@ -266,7 +270,13 @@ export async function POST(request: NextRequest) {
   }
 
   // RESERVED
-  const mappedBuyers = precheck.buyers.map(mapVertiklBuyerToDisplay);
+  // /test_utm only: Romain's test buyer "Fiore" is accepted on this page.
+  const mappedBuyers = precheck.buyers.map((buyer) => {
+    const mapped = mapVertiklBuyerToDisplay(buyer);
+    return !mapped.partnerId && isFioreTestBuyerName(buyer.name)
+      ? { ...mapped, id: FIORE_TEST_PARTNER_ID, partnerId: FIORE_TEST_PARTNER_ID }
+      : mapped;
+  });
   const unknownBuyers = mappedBuyers.filter((buyer) => !buyer.partnerId);
   for (const buyer of unknownBuyers) {
     console.warn("[api/test-utm/eligibility] unknown Vertikl buyer (not in registry)", {
@@ -322,6 +332,9 @@ export async function POST(request: NextRequest) {
   const eligibilityToken = wrapTestUtmReservation(
     innerToken,
     precheckFields as Record<string, unknown>,
+    mappedBuyers.some((buyer) => buyer.partnerId === FIORE_TEST_PARTNER_ID)
+      ? [FIORE_TEST_PARTNER_ID]
+      : [],
   );
 
   return NextResponse.json({

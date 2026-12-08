@@ -18,6 +18,8 @@ type Envelope = {
   t: string;
   /** Exact precheck `fields`, reused verbatim on acquire. */
   f: Record<string, unknown>;
+  /** /test_utm-only partner ids (e.g. "fiore_test"), not in the shared registry. */
+  p?: string[];
 };
 
 function secret(): string {
@@ -37,9 +39,14 @@ function sign(body: string): string {
 export function wrapTestUtmReservation(
   innerToken: string,
   precheckFields: Record<string, unknown>,
+  localPartnerIds: string[] = [],
 ): string {
   const body = Buffer.from(
-    JSON.stringify({ t: innerToken, f: precheckFields } satisfies Envelope),
+    JSON.stringify({
+      t: innerToken,
+      f: precheckFields,
+      ...(localPartnerIds.length ? { p: localPartnerIds } : {}),
+    } satisfies Envelope),
     "utf8",
   ).toString("base64url");
   return `${PREFIX}${body}.${sign(body)}`;
@@ -48,7 +55,12 @@ export function wrapTestUtmReservation(
 export function unwrapTestUtmReservation(
   token: unknown,
 ):
-  | { ok: true; innerToken: string; precheckFields: Record<string, unknown> }
+  | {
+      ok: true;
+      innerToken: string;
+      precheckFields: Record<string, unknown>;
+      localPartnerIds: string[];
+    }
   | { ok: false; reason: "malformed" | "bad_signature" } {
   if (typeof token !== "string" || !token.startsWith(PREFIX)) {
     return { ok: false, reason: "malformed" };
@@ -76,7 +88,15 @@ export function unwrapTestUtmReservation(
     ) {
       return { ok: false, reason: "malformed" };
     }
-    return { ok: true, innerToken: parsed.t, precheckFields: parsed.f };
+    const localPartnerIds = Array.isArray(parsed.p)
+      ? parsed.p.filter((id): id is string => typeof id === "string")
+      : [];
+    return {
+      ok: true,
+      innerToken: parsed.t,
+      precheckFields: parsed.f,
+      localPartnerIds,
+    };
   } catch {
     return { ok: false, reason: "malformed" };
   }
