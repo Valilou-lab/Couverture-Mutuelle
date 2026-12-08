@@ -17,6 +17,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function TestUtmPage() {
+export default function UtmPage() {
   return <TestUtmLanding className="lp-mutuelle-senior" />;
 }

@@ -43,7 +43,7 @@ globalThis.fetch = (async (url: string, init: RequestInit) => {
 }) as typeof fetch;
 
 const LANDING =
-  "https://www.couverturemutuelle.fr/test_utm?utm_source=fb&utm_medium=paid_social&utm_campaign=c1&utm_content=a01&fbclid=XYZ";
+  "https://www.couverturemutuelle.fr/utm?utm_source=fb&utm_medium=paid_social&utm_campaign=c1&utm_content=a01&fbclid=XYZ";
 const person = {
   firstName: "Jean",
   lastName: "Test",
@@ -69,7 +69,7 @@ test("precheck and acquire send identical fields with UTMs in the URL", async ()
         ...person,
         healthInsuranceGoal: "",
         landingPageUrl: LANDING,
-        consentLandingPageUrl: "https://www.couverturemutuelle.fr/test_utm",
+        consentLandingPageUrl: "https://www.couverturemutuelle.fr/utm",
         acquisition: { utm_source: "fb", utm_medium: "paid_social", utm_campaign: "c1", utm_content: "a01", fbclid: "XYZ" },
         idempotencyKey: "abc12345-sub",
       }),
@@ -84,7 +84,7 @@ test("precheck and acquire send identical fields with UTMs in the URL", async ()
   assert.equal(prechecks[0].headers["Idempotency-Key"], prechecks[1].headers["Idempotency-Key"]);
   assert.equal(
     prechecks[1].body.fields.consent_landing_page_url,
-    "https://www.couverturemutuelle.fr/test_utm?utm_source=fb&utm_medium=paid_social&utm_campaign=c1&utm_content=a01",
+    "https://www.couverturemutuelle.fr/utm?utm_source=fb&utm_medium=paid_social&utm_campaign=c1&utm_content=a01",
   );
 
   // Acquire with a DIFFERENT landing URL / city in the browser payload:
