@@ -10,6 +10,7 @@ import {
   verifyPhoneProofToken,
 } from "@/lib/phone-verify-proof";
 import { createV2EligibilityToken } from "@/lib/v2/eligibility-token";
+import { wrapTestUtmReservation } from "@/lib/test-utm/reservation";
 import { mapVertiklBuyerToDisplay } from "@/lib/v2/vertikl-buyer-map";
 import { buildTestUtmConsentLandingPageUrl as buildConsentLandingPageUrl } from "@/lib/test-utm/consent-landing-url";
 import {
@@ -45,6 +46,8 @@ type EligibilityBody = {
   landingPageUrl?: unknown;
   consentLandingPageUrl?: unknown;
   acquisition?: unknown;
+  /** Stable per form submission — used as Vertikl Idempotency-Key. */
+  idempotencyKey?: unknown;
 };
 
 /**
@@ -197,14 +200,40 @@ export async function POST(request: NextRequest) {
         ? (body.acquisition as Record<string, string>)
         : undefined,
   });
-  const precheckFields = consentLandingPageUrl
-    ? { ...fields, consent_landing_page_url: consentLandingPageUrl }
-    : fields;
+  // Built ONCE here; stored in the signed reservation token and reused
+  // verbatim on acquire (never rebuilt). No consent date, no random id.
+  const precheckFields = {
+    ...fields,
+    // Vertikl campaign doc: ENUM value is "travailleur_non_salarié".
+    ...((fields.professional_statut as string) === "travailleur non salarié"
+      ? { professional_statut: "travailleur_non_salarié" as never }
+      : {}),
+    ...(consentLandingPageUrl
+      ? { consent_landing_page_url: consentLandingPageUrl }
+      : {}),
+  };
 
-  const precheck = await runVertiklPrecheck({
+  // One stable Idempotency-Key per form submission (sent by the browser),
+  // reused for the retry below so a resend never books a second slot.
+  const rawKey =
+    typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : "";
+  const idempotencyKey = /^[A-Za-z0-9-]{8,80}$/.test(rawKey)
+    ? `test-utm-${rawKey}`
+    : randomUUID();
+
+  let precheck = await runVertiklPrecheck({
     fields: precheckFields,
-    idempotencyKey: randomUUID(),
+    idempotencyKey,
   });
+  if (precheck.status === "TECHNICAL_ERROR" && precheck.httpStatus === 503) {
+    console.info("[api/test-utm/eligibility] precheck 503, retry same key", {
+      idempotencyKey,
+    });
+    precheck = await runVertiklPrecheck({
+      fields: precheckFields,
+      idempotencyKey,
+    });
+  }
 
   if (precheck.status === "TECHNICAL_ERROR") {
     console.error("[api/test-utm/eligibility] technical error", {
@@ -281,7 +310,7 @@ export async function POST(request: NextRequest) {
     unknownBuyerIds: unknownBuyers.map((buyer) => buyer.vertiklBuyerId),
   });
 
-  const eligibilityToken = createV2EligibilityToken({
+  const innerToken = createV2EligibilityToken({
     precheckId: precheck.precheckId,
     expiresAt: precheck.expiresAt,
     buyerIds: mappedBuyers.map((buyer) => buyer.vertiklBuyerId),
@@ -290,13 +319,18 @@ export async function POST(request: NextRequest) {
     fieldsSnap: precheckFieldsSnap,
     landingUrl: consentLandingPageUrl ?? "",
   });
+  const eligibilityToken = wrapTestUtmReservation(
+    innerToken,
+    precheckFields as Record<string, unknown>,
+  );
 
   return NextResponse.json({
     eligible: mappedBuyers.length > 0,
     status: mappedBuyers.length > 0 ? "reserved" : "no_eligible_partner",
-    partners: mappedBuyers.map((buyer) => ({
+    partners: mappedBuyers.map((buyer, index) => ({
       id: buyer.id,
-      name: buyer.name,
+      // Vertikl rule: show exactly the names returned by the precheck.
+      name: precheck.buyers[index]?.name?.trim() || buyer.name,
       vertiklBuyerId: buyer.vertiklBuyerId,
     })),
     eligibilityToken: mappedBuyers.length > 0 ? eligibilityToken : null,

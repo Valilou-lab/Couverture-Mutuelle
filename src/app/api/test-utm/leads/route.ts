@@ -33,16 +33,14 @@ import type {
   V2LeadSuccessResponse,
 } from "@/lib/v2/lead-types";
 import { resolveV2PartnersFromIds } from "@/lib/v2/partners-registry";
-import { buildVertiklFields } from "@/lib/vertikl/build-payload";
-import { buildTestUtmConsentLandingPageUrl as buildConsentLandingPageUrl } from "@/lib/test-utm/consent-landing-url";
-import { sendLeadToVertikl } from "@/lib/vertikl/client";
+import { acquireTestUtmLead } from "@/lib/test-utm/vertikl-acquire";
+import { unwrapTestUtmReservation } from "@/lib/test-utm/reservation";
 import {
   buildSafeFieldsSnapshot,
   buildVertiklRuntimeDiag,
   compareFieldsSnapshots,
   getPrecheckFieldsSnapshot,
 } from "@/lib/vertikl/fields-snapshot";
-import { VertiklMappingError } from "@/lib/vertikl/mappers";
 import { requiresSmsPhoneVerification } from "@/lib/vertikl/normalize";
 import { V2_VERTIKL_CAMPAIGN_ID } from "@/lib/vertikl/precheck";
 import {
@@ -54,6 +52,7 @@ import {
   isAcquisitionChannel,
   type AcquisitionParams,
   type LeadSubmissionMeta,
+  type VertiklLeadFields,
 } from "@/lib/vertikl/types";
 
 export const runtime = "nodejs";
@@ -298,7 +297,15 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const tokenResult = verifyV2EligibilityToken(body.eligibilityToken);
+  // /test_utm: signed envelope = inner V2 token + EXACT precheck fields.
+  const reservation = unwrapTestUtmReservation(body.eligibilityToken);
+  if (!reservation.ok) {
+    console.info("[api/test-utm/leads] reservation token rejected", {
+      reason: reservation.reason,
+    });
+    return failure(400, "Preuve d’éligibilité invalide.", "ELIGIBILITY_TOKEN_INVALID");
+  }
+  const tokenResult = verifyV2EligibilityToken(reservation.innerToken);
   if (!tokenResult.ok) {
     return failure(
       400,
@@ -363,7 +370,8 @@ export async function POST(request: NextRequest) {
 
   // Consent clock for root consent.collected_at (ISO-8601 with ms — Vertikl prod).
   const consentAt = new Date();
-  const consentCollectedAt = consentAt.toISOString();
+  // ISO-8601 UTC, after the precheck, not in the future (Vertikl rule 4).
+  const consentCollectedAt = consentAt.toISOString().replace(/\.\d{3}Z$/, "Z");
   const ipAddress = getClientIp(request);
   const userAgent = request.headers.get("user-agent")?.trim() || undefined;
 
@@ -374,37 +382,12 @@ export async function POST(request: NextRequest) {
       ? body.consentVariant
       : "senior";
 
-  let fields;
-  try {
-    fields = buildVertiklFields({
-      form,
-      meta,
-      consentAt,
-      ipAddress,
-      userAgent,
-      consentVariant,
-    });
-  } catch (error) {
-    if (error instanceof VertiklMappingError) {
-      console.error("[api/test-utm/leads] mapping error", error.message);
-      return failure(400, "MAPPING_FAILED", "MAPPING_FAILED");
-    }
-    console.error("[api/test-utm/leads] unexpected mapping failure");
-    return failure(500, "LEAD_SUBMISSION_FAILED", "LEAD_SUBMISSION_FAILED");
-  }
-
-  // Reuse the exact page address sent on the precheck. Recompute only for
-  // tokens issued before this field existed.
-  const precheckLandingUrl = tokenResult.payload.landingUrl;
-  const consentLandingPageUrl =
-    typeof precheckLandingUrl === "string"
-      ? precheckLandingUrl
-      : buildConsentLandingPageUrl(meta);
-  if (consentLandingPageUrl) {
-    fields.consent_landing_page_url = consentLandingPageUrl;
-  } else {
-    delete fields.consent_landing_page_url;
-  }
+  // Vertikl rule: acquire `fields` = the object sent on the precheck, key for
+  // key and value for value. Never rebuilt here (no new URL, no date, no id).
+  const fields = reservation.precheckFields as unknown as VertiklLeadFields;
+  void consentVariant;
+  void ipAddress;
+  void userAgent;
 
   const precheckId = tokenResult.payload.precheckId;
   const submitAt = new Date().toISOString();
@@ -550,12 +533,21 @@ export async function POST(request: NextRequest) {
     coreCompare,
   });
 
-  const result = await sendLeadToVertikl(fields, V2_VERTIKL_CAMPAIGN_ID, {
+  const acquired = await acquireTestUtmLead({
+    campaignId: V2_VERTIKL_CAMPAIGN_ID,
+    fields: reservation.precheckFields,
     precheckId,
     buyerIds: tokenResult.payload.buyerIds,
-    consentCollectedAt,
-    // proof_ref omitted until we have a Vertikl-approved internal reference.
+    collectedAt: consentCollectedAt,
+    expiresAt: tokenResult.payload.expiresAt,
   });
+  const result = {
+    ok: acquired.ok,
+    httpStatus: acquired.httpStatus,
+    failureMessage: acquired.failureMessage,
+    vertiklBody: acquired.ok ? undefined : acquired.body,
+    vertiklHeaders: undefined as Record<string, string | null> | undefined,
+  };
 
   console.info("[api/test-utm/leads] vertikl result", {
     ok: result.ok,

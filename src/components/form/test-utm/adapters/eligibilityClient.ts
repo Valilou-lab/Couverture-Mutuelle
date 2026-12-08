@@ -19,9 +19,17 @@ export class EligibilityClientError extends Error {
   }
 }
 
+function newSubmissionKey(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  }
+}
+
 /**
  * Same first-touch page as the acquire call (`leadClient.ts`), so both
- * Vertikl calls carry the same `consent_landing_page_url` (no query string).
+ * Vertikl calls carry the same `consent_landing_page_url` (page + utm_*).
  */
 function withLandingContext(
   payload: EligibilityRequestPayload,
@@ -59,7 +67,13 @@ export async function fetchEligiblePartners(
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(withLandingContext(payload)),
+    // One precheck per submission, with its own stable Idempotency-Key.
+    body: JSON.stringify(
+      withLandingContext({
+        ...payload,
+        idempotencyKey: payload.idempotencyKey || newSubmissionKey(),
+      }),
+    ),
   });
 
   let json: EligibilityResponse | null = null;

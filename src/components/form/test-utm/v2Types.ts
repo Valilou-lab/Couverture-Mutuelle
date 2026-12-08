@@ -38,6 +38,8 @@ export type EligibilityRequestPayload = {
   landingPageUrl?: string;
   consentLandingPageUrl?: string;
   acquisition?: Record<string, string | undefined>;
+  /** One stable key per form submission (Vertikl Idempotency-Key). */
+  idempotencyKey?: string;
 };
 
 export type EligibilityClientResult = {
