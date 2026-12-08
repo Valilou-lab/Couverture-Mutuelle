@@ -60,6 +60,7 @@ const person = {
 test("precheck sends UTMs in the URL, retries 503 with same key, and stops when a real broker is reserved", async () => {
   precheckStatus = 503; // first precheck fails → one retry, same key
   const { POST: eligibility } = await import("@/app/api/test-utm/eligibility/route");
+  const { POST: leads } = await import("@/app/api/test-utm/leads/route");
 
   const eRes = await eligibility(
     new NextRequest("http://localhost/api/test-utm/eligibility", {
