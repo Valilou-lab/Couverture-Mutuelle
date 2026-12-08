@@ -12,7 +12,7 @@ export const PAID_LANDING_IDS = [
   "mutuelle-senior",
   "mutuelle-senior_1",
   "mutuelle-senior_2",
-  "test_utm",
+  "utm",
 ] as const;
 
 export type PaidLandingId = (typeof PAID_LANDING_IDS)[number];
@@ -31,7 +31,7 @@ const BY_PATH: Record<string, LandingVariant> = {
   "/mutuelle-senior": { lp_id: "mutuelle-senior", lp_version: "v2" },
   "/mutuelle-senior_1": { lp_id: "mutuelle-senior_1", lp_version: "v2" },
   "/mutuelle-senior_2": { lp_id: "mutuelle-senior_2", lp_version: "v2" },
-  "/test_utm": { lp_id: "test_utm", lp_version: "v2" },
+  "/utm": { lp_id: "utm", lp_version: "v2" },
 };
 
 function normalizePathname(pathname: string): string {
