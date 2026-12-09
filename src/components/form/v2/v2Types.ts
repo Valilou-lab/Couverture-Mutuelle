@@ -70,6 +70,17 @@ export type V2FormVariantOptions = {
   askCareNeedsFirst?: boolean;
   /** `/mutuelle-senior` — same questions, competitor-style look (UI only). */
   leaderSkin?: boolean;
+  /**
+   * `/tiktok` and `/tiktok-pierre`. Email and phone share one screen, so the
+   * question count drops by one. The OTP → precheck → consent → acquire tail stays.
+   */
+  combineEmailAndPhone?: boolean;
+  /**
+   * `/tiktok-pierre` only. Drops « Êtes-vous couvert(e) par une mutuelle ? ».
+   * Pair with `askCareNeedsFirst`. Vertikl still receives `currently_insured`
+   * (the form defaults it to oui, because this ad speaks to people who already pay).
+   */
+  skipCurrentMutualTariff?: boolean;
 };
 
 /** Default `/devis` questions (progress bar) — email then phone, separate. */
@@ -102,15 +113,15 @@ export function getV2QuestionSteps(
   const steps: V2StepId[] = [];
   if (options.askCareNeedsFirst) steps.push("careNeeds");
   if (options.askAgeInsteadOfBirthDate) steps.push("age");
+  if (!options.skipCurrentMutualTariff) steps.push("currentMutualTariff");
   steps.push(
-    "currentMutualTariff",
     "coveredPersons",
     "professionalStatus",
     "birthAndPostal",
     "identity",
     "email",
-    "phone",
   );
+  if (!options.combineEmailAndPhone) steps.push("phone");
   return steps;
 }
 

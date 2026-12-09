@@ -52,9 +52,9 @@ function isPastFirstQuestion(
 }
 
 /**
- * `/` and `/tiktok`: own copy + questionnaire + mobile.
+ * Homepage `/`: own copy + questionnaire + mobile.
  * Desktop (`lg`) matches `/devis` chrome (pastel header, white form, pastel how-it-works).
- * One quote form in the DOM.
+ * One quote form in the DOM. `/tiktok` uses `MutuelleSeniorLanding`.
  */
 export function HomeLanding({
   desktopBlurBackdrop = false,
@@ -65,7 +65,7 @@ export function HomeLanding({
   /** Homepage (`/`) only — kept for the mobile title spacing; desktop no longer uses the photo. */
   desktopBlurBackdrop?: boolean;
   className?: string;
-  /** Extra blocks before the footer. Omitted on /tiktok so that landing stays unchanged. */
+  /** Extra blocks before the footer. Used by the homepage only. */
   editorial?: ReactNode;
   /**
    * Real site homepage: shared header/footer, one H1, no duplicate

@@ -8,10 +8,12 @@ import { QuoteFormV2 } from "@/components/form/v2/QuoteFormV2";
 import { useCookieConsent } from "@/context/CookieConsentContext";
 
 /*
- * `/mutuelle-senior`: same layout, fonts and form flow as the competitor
- * senior LP Romain picked, in Couverture Mutuelle colours. The form is
- * QuoteFormV2 with `leaderSkin` (same OTP → Vertikl precheck → consent →
- * acquire tail and tracking as every CM lead LP).
+ * `/mutuelle-senior` and `/tiktok`: same layout, fonts and form flow as the
+ * competitor senior LP Romain picked, in Couverture Mutuelle colours. The form
+ * is QuoteFormV2 with `leaderSkin` (same OTP → Vertikl precheck → consent →
+ * acquire tail and tracking as every CM lead LP). `/tiktok` and
+ * `/tiktok-pierre` set `combineEmailAndPhone`, so email and phone share one
+ * screen. Pierre can pass its own `hero` copy; the default stays this page.
  */
 
 const H2 =
@@ -279,7 +281,57 @@ function LightFooter() {
   );
 }
 
-export function MutuelleSeniorLanding({ className }: { className?: string }) {
+const DEFAULT_HERO = {
+  h1: "Mutuelle senior : bien protégé, au juste prix",
+  /** Optional word inside the title, drawn in the logo violet. */
+  h1Accent: "",
+  cardLine1: "Obtenez votre devis",
+  cardLine2: "personnalisé en un instant !",
+};
+
+function HeroTitle({ text, accent }: { text: string; accent?: string }) {
+  if (!accent) return text;
+  const index = text.indexOf(accent);
+  if (index < 0) return text;
+  return (
+    <>
+      {text.slice(0, index)}
+      <span className="text-[#8850f8]">{accent}</span>
+      {text.slice(index + accent.length)}
+    </>
+  );
+}
+
+export function MutuelleSeniorLanding({
+  className,
+  combineEmailAndPhone = false,
+  askCareNeedsFirst = false,
+  skipCurrentMutualTariff = false,
+  contactStepTitle,
+  contactStepNotice,
+  hero,
+}: {
+  className?: string;
+  /** `/tiktok` and `/tiktok-pierre`. Email and phone share one screen. */
+  combineEmailAndPhone?: boolean;
+  /** `/tiktok-pierre`. Care priorities (dentaire, hospitalisation…) first. */
+  askCareNeedsFirst?: boolean;
+  /** `/tiktok-pierre`. Removes the mutual-coverage question. */
+  skipCurrentMutualTariff?: boolean;
+  /** `/tiktok-pierre`. Heading above the combined email and phone fields. */
+  contactStepTitle?: string;
+  /** `/tiktok-pierre`. Green reassurance under that heading. */
+  contactStepNotice?: { title: string; body: string };
+  /**
+   * Hook shown above the form. Omit it to keep the shared senior copy.
+   * `/tiktok-pierre` passes its own so later ad copy does not change `/tiktok`.
+   */
+  hero?: Partial<typeof DEFAULT_HERO>;
+}) {
+  const h1 = hero?.h1 ?? DEFAULT_HERO.h1;
+  const h1Accent = hero?.h1Accent ?? DEFAULT_HERO.h1Accent;
+  const cardLine1 = hero?.cardLine1 ?? DEFAULT_HERO.cardLine1;
+  const cardLine2 = hero?.cardLine2 ?? DEFAULT_HERO.cardLine2;
   return (
     <div
       className={`flex min-h-0 flex-1 flex-col bg-white text-[#212529]${
@@ -299,7 +351,7 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
             className="block h-[78px] w-auto lg:h-[76px]"
           />
           <h1 className="text-center text-[1.95rem] font-bold uppercase leading-[1.3] text-[#3b0764] lg:text-[1.95rem] lg:leading-[1.25]">
-            Mutuelle senior : bien protégé, au juste prix
+            <HeroTitle text={h1} accent={h1Accent} />
           </h1>
         </div>
       </header>
@@ -311,9 +363,9 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
           className="mx-auto max-w-[1024px] scroll-mt-2 overflow-hidden rounded-[16px] border-[5px] border-[#7c3aed] bg-white"
         >
           <p className="leader-card-bar bg-[#7c3aed] px-4 pb-3 pt-2 text-center text-[2.25rem] leading-[1.2] text-white lg:pb-2 lg:pt-1.5 lg:text-[1.95rem]">
-            Obtenez votre devis
+            {cardLine1}
             <br />
-            personnalisé en un instant !
+            {cardLine2}
           </p>
           <div className="relative lg:flex lg:min-h-[500px] lg:items-center lg:px-10 lg:py-6">
             <Image
@@ -326,7 +378,19 @@ export function MutuelleSeniorLanding({ className }: { className?: string }) {
               className="pointer-events-none absolute z-10 left-[4%] top-[58%] hidden h-auto w-[340px] -translate-y-1/2 lg:block"
             />
             <div className="mx-auto w-full max-w-[520px] px-3 pb-6 pt-4 lg:max-w-none lg:px-0 lg:py-0">
-              <QuoteFormV2 leaderSkin />
+              <QuoteFormV2
+                leaderSkin
+                combineEmailAndPhone={combineEmailAndPhone}
+                askCareNeedsFirst={askCareNeedsFirst}
+                skipCurrentMutualTariff={skipCurrentMutualTariff}
+                contactStepTitle={contactStepTitle}
+                contactStepNotice={contactStepNotice}
+                durationLabel={
+                  askCareNeedsFirst && skipCurrentMutualTariff
+                    ? "1 minute"
+                    : undefined
+                }
+              />
             </div>
           </div>
         </div>

@@ -2,6 +2,16 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { initialFormData, type QuoteFormData } from "@/components/form/types";
 import {
+  tiktokPierreContactNotice,
+  tiktokPierreContactTitle,
+  tiktokPierreHero,
+} from "@/content/tiktok-pierre";
+import { deriveAcquisitionChannel } from "@/lib/acquisition";
+import {
+  isPaidLandingPath,
+  parseLandingVariant,
+} from "@/lib/landing-variant";
+import {
   buildConsentLandingPageUrl,
   buildVertiklFields,
 } from "@/lib/vertikl/build-payload";
@@ -149,6 +159,61 @@ describe("V2 Vertikl core fields (precheck ↔ acquire)", () => {
     assert.ok(getV2QuestionSteps({ askAgeInsteadOfBirthDate: true })[0] === "age");
     assert.ok(getV2QuestionSteps({ askCareNeedsFirst: true })[0] === "careNeeds");
   });
+
+  it("starts Pierre on care needs and drops the coverage question", () => {
+    const steps = getV2QuestionSteps({
+      askCareNeedsFirst: true,
+      skipCurrentMutualTariff: true,
+      combineEmailAndPhone: true,
+    });
+    assert.deepEqual(steps, [
+      "careNeeds",
+      "coveredPersons",
+      "professionalStatus",
+      "birthAndPostal",
+      "identity",
+      "email",
+    ]);
+    assert.equal(getV2QuestionSteps()[0], "currentMutualTariff");
+    assert.equal(
+      getV2QuestionSteps({ combineEmailAndPhone: true })[0],
+      "currentMutualTariff",
+    );
+    assert.equal(
+      getV2QuestionSteps({ askCareNeedsFirst: true }).includes(
+        "currentMutualTariff",
+      ),
+      true,
+    );
+    assert.deepEqual(
+      getV2FlowSteps({
+        askCareNeedsFirst: true,
+        skipCurrentMutualTariff: true,
+        combineEmailAndPhone: true,
+      }).slice(
+        getV2FlowSteps({
+          askCareNeedsFirst: true,
+          skipCurrentMutualTariff: true,
+          combineEmailAndPhone: true,
+        }).indexOf("phoneVerify"),
+      ),
+      ["phoneVerify", "searching", "eligiblePartners", "confirmation"],
+    );
+  });
+
+  it("drops only the separate phone question when email and phone are combined", () => {
+    const base = getV2QuestionSteps();
+    const combined = getV2QuestionSteps({ combineEmailAndPhone: true });
+    assert.equal(combined.length, base.length - 1);
+    assert.equal(combined.includes("phone"), false);
+    assert.equal(combined.at(-1), "email");
+    assert.deepEqual(
+      getV2FlowSteps({ combineEmailAndPhone: true }).slice(
+        getV2FlowSteps({ combineEmailAndPhone: true }).indexOf("phoneVerify"),
+      ),
+      ["phoneVerify", "searching", "eligiblePartners", "confirmation"],
+    );
+  });
 });
 
 describe("buildConsentLandingPageUrl", () => {
@@ -191,11 +256,83 @@ describe("buildConsentLandingPageUrl", () => {
     assert.equal(buildConsentLandingPageUrl(undefined), undefined);
   });
 
+  it("keeps /tiktok-pierre as the consent page and drops the ad query", () => {
+    assert.equal(
+      buildConsentLandingPageUrl({
+        landingPageUrl:
+          "https://www.couverturemutuelle.fr/tiktok-pierre?utm_source=tiktok&utm_medium=paid&utm_campaign=pierre&ttclid=abc",
+        acquisition: {
+          utm_source: "tiktok",
+          utm_medium: "paid",
+          utm_campaign: "pierre",
+          acquisition_channel: "tiktok / paid",
+        },
+      }),
+      "https://www.couverturemutuelle.fr/tiktok-pierre",
+    );
+  });
+
   it("is an allowed acquire extra, not an unknown key", () => {
     const split = splitVertiklAcquireFields({
       consent_landing_page_url: "https://www.couverturemutuelle.fr/",
     } as never);
     assert.deepEqual(split.unknownKeys, []);
     assert.deepEqual(split.extraKeys, ["consent_landing_page_url"]);
+  });
+});
+
+describe("/tiktok-pierre attribution", () => {
+  it("tags the page on its own without moving /tiktok", () => {
+    assert.deepEqual(parseLandingVariant("/tiktok-pierre"), {
+      lp_id: "tiktok-pierre",
+      lp_version: "v1",
+    });
+    assert.equal(isPaidLandingPath("/tiktok-pierre"), true);
+    assert.deepEqual(parseLandingVariant("/tiktok"), {
+      lp_id: "tiktok",
+      lp_version: "v1",
+    });
+    assert.deepEqual(parseLandingVariant("/mutuelle-senior"), {
+      lp_id: "mutuelle-senior",
+      lp_version: "v2",
+    });
+  });
+
+  it("keeps a paid TikTok visit on the tiktok / paid channel", () => {
+    assert.equal(
+      deriveAcquisitionChannel({
+        utm_source: "tiktok",
+        utm_medium: "paid",
+      }),
+      "tiktok / paid",
+    );
+    assert.equal(
+      deriveAcquisitionChannel({
+        utm_source: "tt",
+        utm_medium: "cpc",
+      }),
+      "tiktok / paid",
+    );
+  });
+
+  it("uses Pierre's hook and keeps the shared card", () => {
+    assert.equal(
+      tiktokPierreHero.h1,
+      "Comme Pierre, arrêtez de payer une mutuelle qui ne vous rembourse rien",
+    );
+    assert.equal(tiktokPierreHero.cardLine1, "Obtenez votre devis");
+    assert.equal(tiktokPierreHero.cardLine2, "personnalisé en un instant !");
+    assert.equal(
+      tiktokPierreContactTitle,
+      "Plus qu'une étape avant vos résultats personnalisés\u00a0!",
+    );
+    assert.equal(
+      tiktokPierreContactNotice.title,
+      "Aucun appel sans votre accord.",
+    );
+    assert.equal(
+      tiktokPierreContactNotice.body,
+      "Votre consentement vous sera demandé après l'affichage des courtiers afin de recevoir vos devis.",
+    );
   });
 });

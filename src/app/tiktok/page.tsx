@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { HomeLanding } from "@/components/landing/home/HomeLanding";
+import { MutuelleSeniorLanding } from "@/components/landing/mutuelle-senior/MutuelleSeniorLanding";
+import { TikTokFunnelTracker } from "@/components/landing/tiktok/TikTokFunnelTracker";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter-tranches",
-  display: "swap",
-});
+const TITLE = "Mutuelle senior : comparez gratuitement — Couverture Mutuelle";
+const DESCRIPTION =
+  "Mutuelle senior : comparez gratuitement les offres adaptées après 55 ans (dentaire, optique, audition, hospitalisation). Service sans engagement.";
 
+/** Same paid landing as `/mutuelle-senior`, on the TikTok URL. Not indexed. */
 export const metadata: Metadata = {
-  title: "Couverture Mutuelle — Faites le point sur votre mutuelle",
-  description:
-    "Service gratuit de mise en relation avec des courtiers immatriculés ORIAS : un conseiller fait le point sur votre mutuelle santé. Sans engagement.",
+  title: TITLE,
+  description: DESCRIPTION,
   robots: { index: false, follow: true },
 };
 
-/**
- * TikTok LP — same visual as the redesigned homepage (`HomeLanding`).
- * Keeps TikTok-specific infrastructure: noindex metadata, pathname-based
- * acquisition / Vertikl campaign routing, and TikTokFunnelTracker (inside HomeLanding).
- */
 export default function TikTokLandingPage() {
-  return <HomeLanding className={`${inter.variable} lp-v2-type`} />;
+  return (
+    <>
+      <TikTokFunnelTracker />
+      <MutuelleSeniorLanding
+        className="lp-mutuelle-senior"
+        combineEmailAndPhone
+      />
+    </>
+  );
 }

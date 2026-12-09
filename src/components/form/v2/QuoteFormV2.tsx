@@ -66,6 +66,7 @@ import {
   verifyPhoneOtp,
 } from "./adapters/otpClient";
 import { submitV2Lead } from "./adapters/leadClient";
+import { StepEmailPhoneV2 } from "./StepEmailPhoneV2";
 import { StepEmailV2 } from "./StepEmailV2";
 import { StepPhoneV2 } from "./StepPhoneV2";
 import {
@@ -130,6 +131,10 @@ export type QuoteFormV2Props = V2FormVariantOptions & {
   careNeedsTitle?: string;
   /** Progress bar duration hint — RAC uses « 2 minutes ». */
   durationLabel?: string;
+  /** Heading above the combined email + phone screen. `/tiktok-pierre` only. */
+  contactStepTitle?: string;
+  /** Green reassurance under that heading. `/tiktok-pierre` only. */
+  contactStepNotice?: { title: string; body: string };
 };
 
 /**
@@ -142,15 +147,31 @@ export function QuoteFormV2({
   onStepChange,
   askAgeInsteadOfBirthDate = false,
   askCareNeedsFirst = false,
+  combineEmailAndPhone = false,
+  skipCurrentMutualTariff = false,
   leaderSkin = false,
   consentVariant = "senior",
   coveredPersonsTitle = "Qui doit être assuré ?",
   careNeedsTitle = "Sur quels soins voulez-vous être mieux remboursé(e)\u00a0?",
   durationLabel,
+  contactStepTitle,
+  contactStepNotice,
 }: QuoteFormV2Props = {}) {
   const variantOptions = useMemo<V2FormVariantOptions>(
-    () => ({ askAgeInsteadOfBirthDate, askCareNeedsFirst, leaderSkin }),
-    [askAgeInsteadOfBirthDate, askCareNeedsFirst, leaderSkin],
+    () => ({
+      askAgeInsteadOfBirthDate,
+      askCareNeedsFirst,
+      leaderSkin,
+      combineEmailAndPhone,
+      skipCurrentMutualTariff,
+    }),
+    [
+      askAgeInsteadOfBirthDate,
+      askCareNeedsFirst,
+      combineEmailAndPhone,
+      leaderSkin,
+      skipCurrentMutualTariff,
+    ],
   );
   const questionSteps = useMemo(
     () => getV2QuestionSteps(variantOptions),
@@ -168,7 +189,11 @@ export function QuoteFormV2({
   /** Sync lock — React state alone cannot block autofill + button double fire. */
   const otpVerifyLock = useRef(false);
   const funnelStartedRef = useRef(false);
-  const [data, setData] = useState<QuoteFormData>(initialFormData);
+  const [data, setData] = useState<QuoteFormData>(() =>
+    skipCurrentMutualTariff
+      ? { ...initialFormData, alreadyInsured: "oui" }
+      : initialFormData,
+  );
   const [step, setStep] = useState<V2StepId>(() => questionSteps[0]!);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isAdvancing, setIsAdvancing] = useState(false);
@@ -238,20 +263,22 @@ export function QuoteFormV2({
 
   const goBack = useCallback(() => {
     if (isAdvancing || isCheckingEligibility || otpVerifying) return;
+    const contactStep: V2StepId = combineEmailAndPhone ? "email" : "phone";
     if (step === "eligiblePartners" || step === "searching") {
       goTo(
-        requiresSmsPhoneVerification(data.phone) ? "phoneVerify" : "phone",
+        requiresSmsPhoneVerification(data.phone) ? "phoneVerify" : contactStep,
       );
       return;
     }
     if (step === "phoneVerify") {
-      goTo("phone");
+      goTo(contactStep);
       return;
     }
     const idx = flowSteps.indexOf(step);
     if (idx <= 0) return;
     goTo(flowSteps[idx - 1]!);
   }, [
+    combineEmailAndPhone,
     data.phone,
     flowSteps,
     goTo,
@@ -954,13 +981,30 @@ export function QuoteFormV2({
       ) : null}
 
       {step === "email" ? (
-        <StepEmailV2
-          data={data}
-          errors={errors}
-          disabled={isAdvancing}
-          onPatch={patch}
-          onNext={goNextFromEmail}
-        />
+        combineEmailAndPhone ? (
+          <StepEmailPhoneV2
+            data={data}
+            errors={errors}
+            title={contactStepTitle}
+            notice={contactStepNotice}
+            disabled={
+              isAdvancing ||
+              isCheckingEligibility ||
+              otpSending ||
+              otpVerifying
+            }
+            onPatch={patch}
+            onNext={goNextFromPhone}
+          />
+        ) : (
+          <StepEmailV2
+            data={data}
+            errors={errors}
+            disabled={isAdvancing}
+            onPatch={patch}
+            onNext={goNextFromEmail}
+          />
+        )
       ) : null}
 
       {step === "phone" ? (
@@ -1024,7 +1068,7 @@ export function QuoteFormV2({
             setOtpError(null);
             setOtpErrorCode(null);
             setOtpStatus(null);
-            goTo("phone");
+            goTo(combineEmailAndPhone ? "email" : "phone");
           }}
         />
       ) : null}

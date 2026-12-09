@@ -785,6 +785,15 @@ body {
   line-height: 1.45 !important;
 }
 
+/* /tiktok-pierre email + phone screen: violet title, same tone as the example. */
+.lp-tiktok-pierre .form-leader h2.contact-step-title {
+  color: #7c3aed !important;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+}
+
 .form-leader :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   border-radius: 4px !important;
   border: 1px solid #ced4da !important;
@@ -794,6 +803,66 @@ body {
 .form-leader :is(input, select, textarea):focus {
   border-color: #a78bfa !important;
   box-shadow: 0 0 0 0.2rem rgba(124, 58, 237, 0.25) !important;
+}
+
+/* /tiktok-pierre step 1: same violet buttons, two columns. « Je ne sais pas » stays alone on the last row. */
+.lp-tiktok-pierre .care-need-choices {
+  width: 100% !important;
+  max-width: none !important;
+  margin-top: 1.25rem !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0.6rem !important;
+}
+
+.lp-tiktok-pierre .care-need-choices > .col-span-2 {
+  grid-column: 1 / -1 !important;
+}
+
+.lp-tiktok-pierre .care-need-choices button {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 3rem !important;
+  border-radius: 6px !important;
+  border: none !important;
+  background: #7c3aed !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  font-weight: 400 !important;
+  font-size: 0.95rem !important;
+  line-height: 1.3 !important;
+  text-align: center !important;
+  padding: 0.65rem 1.5rem !important;
+}
+
+.lp-tiktok-pierre .care-need-choices button [aria-hidden] {
+  display: none;
+}
+
+.lp-tiktok-pierre .care-need-choices button:hover {
+  background: #6d28d9 !important;
+}
+
+.lp-tiktok-pierre .care-need-choices button[aria-pressed="true"] {
+  background: #5b21b6 !important;
+}
+
+.lp-tiktok-pierre .care-need-choices button[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b21b6;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1rem;
+  text-align: center;
 }
 
 .form-leader button.bg-brand,

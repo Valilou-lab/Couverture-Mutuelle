@@ -73,7 +73,7 @@ export function StepCareNeeds({
   const unknownNeed = CARE_NEEDS.find((item) => item.id === "je-ne-sais-pas");
 
   return (
-    <div>
+    <div className="care-need-options">
       <h2
         className={
           senior
@@ -92,7 +92,7 @@ export function StepCareNeeds({
       >
         {hint}
       </p>
-      <div className="mt-5 grid grid-cols-2 gap-2.5">
+      <div className="care-need-choices mt-5 grid grid-cols-2 gap-2.5">
           {mainNeeds.map((item) => (
             <OptionCard
               key={item.id}
