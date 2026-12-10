@@ -26,6 +26,17 @@ describe("resolveV2VertiklCampaign", () => {
     );
   });
 
+  it("sends /tiktok-implant to the TikTok campaign", () => {
+    assert.equal(
+      resolveV2VertiklCampaign({
+        consentLandingPageUrl: "https://couverturemutuelle.fr/tiktok-implant",
+        landingPageUrl:
+          "https://couverturemutuelle.fr/tiktok-implant?utm_source=tiktok&utm_medium=paid&utm_campaign=implant",
+      }).campaignId,
+      TIKTOK_VERTIKL_CAMPAIGN_ID,
+    );
+  });
+
   it("uses TikTok UTMs and ttclid on other pages", () => {
     assert.equal(
       resolveV2VertiklCampaign({ acquisition: { utm_source: "TikTok", utm_medium: "paid" } }).campaignId,

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { initialFormData, type QuoteFormData } from "@/components/form/types";
+import { tiktokImplantHero } from "@/content/tiktok-implant";
 import {
   tiktokPierreContactNotice,
   tiktokPierreContactTitle,
@@ -256,6 +257,22 @@ describe("buildConsentLandingPageUrl", () => {
     assert.equal(buildConsentLandingPageUrl(undefined), undefined);
   });
 
+  it("keeps /tiktok-implant as the consent page and drops the ad query", () => {
+    assert.equal(
+      buildConsentLandingPageUrl({
+        landingPageUrl:
+          "https://www.couverturemutuelle.fr/tiktok-implant?utm_source=tiktok&utm_medium=paid&utm_campaign=implant&ttclid=abc",
+        acquisition: {
+          utm_source: "tiktok",
+          utm_medium: "paid",
+          utm_campaign: "implant",
+          acquisition_channel: "tiktok / paid",
+        },
+      }),
+      "https://www.couverturemutuelle.fr/tiktok-implant",
+    );
+  });
+
   it("keeps /tiktok-pierre as the consent page and drops the ad query", () => {
     assert.equal(
       buildConsentLandingPageUrl({
@@ -333,6 +350,50 @@ describe("/tiktok-pierre attribution", () => {
     assert.equal(
       tiktokPierreContactNotice.body,
       "Votre consentement vous sera demandé après l'affichage des courtiers afin de recevoir vos devis.",
+    );
+  });
+});
+
+describe("/tiktok-implant attribution", () => {
+  it("tags the page on its own without moving /tiktok or /tiktok-pierre", () => {
+    assert.deepEqual(parseLandingVariant("/tiktok-implant"), {
+      lp_id: "tiktok-implant",
+      lp_version: "v1",
+    });
+    assert.equal(isPaidLandingPath("/tiktok-implant"), true);
+    assert.deepEqual(parseLandingVariant("/tiktok"), {
+      lp_id: "tiktok",
+      lp_version: "v1",
+    });
+    assert.deepEqual(parseLandingVariant("/tiktok-pierre"), {
+      lp_id: "tiktok-pierre",
+      lp_version: "v1",
+    });
+    assert.deepEqual(parseLandingVariant("/mutuelle-senior"), {
+      lp_id: "mutuelle-senior",
+      lp_version: "v2",
+    });
+  });
+
+  it("uses the implant hook and keeps the shared card", () => {
+    assert.equal(
+      tiktokImplantHero.h1,
+      "Implant dentaire : jusqu'à 1 000 € de différence selon votre contrat.",
+    );
+    assert.equal(tiktokImplantHero.h1Accent, "1 000 €");
+    assert.equal(tiktokImplantHero.h1AccentColor, "#ff2d8f");
+    assert.equal(tiktokImplantHero.cardLine1, "Obtenez votre devis");
+    assert.equal(tiktokImplantHero.cardLine2, "personnalisé en un instant !");
+    assert.deepEqual(
+      getV2QuestionSteps({ combineEmailAndPhone: true }),
+      [
+        "currentMutualTariff",
+        "coveredPersons",
+        "professionalStatus",
+        "birthAndPostal",
+        "identity",
+        "email",
+      ],
     );
   });
 });

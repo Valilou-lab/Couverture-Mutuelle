@@ -12,7 +12,7 @@
 /** Couverture Mutuelle V2 campaign — acquire after consent. */
 export const V2_VERTIKL_CAMPAIGN_ID = "fed07381-9b38-4ff1-8cef-2d92d6b12989";
 
-/** TikTok landing pages (`/tiktok`, `/tiktok-pierre`) and TikTok-tagged traffic. */
+/** TikTok landing pages (`/tiktok`, `/tiktok-pierre`, `/tiktok-implant`) and TikTok-tagged traffic. */
 export const TIKTOK_VERTIKL_CAMPAIGN_ID = "8ff4ebb1-04a9-4aa5-ae6a-17f4e18618e2";
 
 export type V2CampaignChannel = "tiktok" | "default";

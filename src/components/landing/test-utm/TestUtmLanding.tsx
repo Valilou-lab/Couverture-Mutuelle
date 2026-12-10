@@ -49,12 +49,12 @@ const REASONS: { icon: ReactNode; title: string; text: ReactNode }[] = [
   },
   {
     icon: <ToothIcon />,
-    title: "Jusqu’à 500 € par implant",
+    title: "Jusqu’à 1 500 € par implant",
     text: (
       <>
         Le dentaire peut vite laisser un <strong>reste à charge important</strong>.
         <br />
-        Certains contrats prévoient <strong>jusqu’à 500 € par implant</strong>, selon les garanties choisies.
+        Certains contrats prévoient <strong>jusqu’à 1 500 € par implant</strong>, selon les garanties choisies.
       </>
     ),
   },

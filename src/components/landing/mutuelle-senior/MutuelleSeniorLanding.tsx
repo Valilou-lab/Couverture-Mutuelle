@@ -51,12 +51,12 @@ const REASONS: { icon: ReactNode; title: string; text: ReactNode }[] = [
   },
   {
     icon: <ToothIcon />,
-    title: "Jusqu’à 500 € par implant",
+    title: "Jusqu’à 1 500 € par implant",
     text: (
       <>
         Le dentaire peut vite laisser un <strong>reste à charge important</strong>.
         <br />
-        Certains contrats prévoient <strong>jusqu’à 500 € par implant</strong>, selon les garanties choisies.
+        Certains contrats prévoient <strong>jusqu’à 1 500 € par implant</strong>, selon les garanties choisies.
       </>
     ),
   },
@@ -283,20 +283,30 @@ function LightFooter() {
 
 const DEFAULT_HERO = {
   h1: "Mutuelle senior : bien protégé, au juste prix",
-  /** Optional word inside the title, drawn in the logo violet. */
+  /** Optional word inside the title, drawn in `h1AccentColor`. */
   h1Accent: "",
+  /** Logo violet. `/tiktok-implant` overrides this with the form pink. */
+  h1AccentColor: "#8850f8",
   cardLine1: "Obtenez votre devis",
   cardLine2: "personnalisé en un instant !",
 };
 
-function HeroTitle({ text, accent }: { text: string; accent?: string }) {
+function HeroTitle({
+  text,
+  accent,
+  accentColor,
+}: {
+  text: string;
+  accent?: string;
+  accentColor: string;
+}) {
   if (!accent) return text;
   const index = text.indexOf(accent);
   if (index < 0) return text;
   return (
     <>
       {text.slice(0, index)}
-      <span className="text-[#8850f8]">{accent}</span>
+      <span style={{ color: accentColor }}>{accent}</span>
       {text.slice(index + accent.length)}
     </>
   );
@@ -330,6 +340,7 @@ export function MutuelleSeniorLanding({
 }) {
   const h1 = hero?.h1 ?? DEFAULT_HERO.h1;
   const h1Accent = hero?.h1Accent ?? DEFAULT_HERO.h1Accent;
+  const h1AccentColor = hero?.h1AccentColor ?? DEFAULT_HERO.h1AccentColor;
   const cardLine1 = hero?.cardLine1 ?? DEFAULT_HERO.cardLine1;
   const cardLine2 = hero?.cardLine2 ?? DEFAULT_HERO.cardLine2;
   return (
@@ -351,7 +362,7 @@ export function MutuelleSeniorLanding({
             className="block h-[78px] w-auto lg:h-[76px]"
           />
           <h1 className="text-center text-[1.95rem] font-bold uppercase leading-[1.3] text-[#3b0764] lg:text-[1.95rem] lg:leading-[1.25]">
-            <HeroTitle text={h1} accent={h1Accent} />
+            <HeroTitle text={h1} accent={h1Accent} accentColor={h1AccentColor} />
           </h1>
         </div>
       </header>

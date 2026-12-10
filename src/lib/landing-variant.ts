@@ -13,6 +13,7 @@ export const PAID_LANDING_IDS = [
   "mutuelle-senior_1",
   "mutuelle-senior_2",
   "tiktok-pierre",
+  "tiktok-implant",
   "test_utm",
 ] as const;
 
@@ -30,6 +31,7 @@ const BY_PATH: Record<string, LandingVariant> = {
   "/reste-a-charge": { lp_id: "reste-a-charge", lp_version: "v1" },
   "/tiktok": { lp_id: "tiktok", lp_version: "v1" },
   "/tiktok-pierre": { lp_id: "tiktok-pierre", lp_version: "v1" },
+  "/tiktok-implant": { lp_id: "tiktok-implant", lp_version: "v1" },
   "/mutuelle-senior": { lp_id: "mutuelle-senior", lp_version: "v2" },
   "/mutuelle-senior_1": { lp_id: "mutuelle-senior_1", lp_version: "v2" },
   "/mutuelle-senior_2": { lp_id: "mutuelle-senior_2", lp_version: "v2" },
