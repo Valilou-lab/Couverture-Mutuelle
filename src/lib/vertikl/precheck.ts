@@ -5,6 +5,7 @@ import {
   buildVertiklRuntimeDiag,
   resolveVertiklPrecheckEndpoint,
 } from "@/lib/vertikl/fields-snapshot";
+import type { VertiklPriorityCare } from "@/lib/vertikl/types";
 import type { V2VertiklCoreFields } from "@/lib/vertikl/v2-core-fields";
 
 /** Couverture Mutuelle V2 campaign — acquire after consent. */
@@ -46,6 +47,8 @@ export type VertiklPrecheckResult =
  */
 export type VertiklPrecheckFields = V2VertiklCoreFields & {
   consent_landing_page_url?: string;
+  /** Sent only when answered, so acquire matches the precheck qualification. */
+  priority_care?: VertiklPriorityCare[];
 };
 
 type RawPrecheckBody = {

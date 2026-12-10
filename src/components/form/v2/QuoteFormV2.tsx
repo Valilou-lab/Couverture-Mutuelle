@@ -449,6 +449,7 @@ export function QuoteFormV2({
           city: data.city,
           phone: phoneE164 || data.phone,
           email: data.email,
+          careNeeds: data.careNeeds,
         };
 
         console.info("PRECHECK_START", {

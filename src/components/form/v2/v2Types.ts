@@ -34,6 +34,8 @@ export type EligibilityRequestPayload = {
   city: string;
   phone: string;
   email: string;
+  /** Care priorities when the funnel asked them (sent as `priority_care`). */
+  careNeeds?: string[];
   /** First-touch page + acquisition, to send the landing URL with UTMs. */
   landingPageUrl?: string;
   consentLandingPageUrl?: string;

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import type {
+  CareNeedId,
   CoveredPersonId,
   ProfessionalStatusId,
 } from "@/components/form/types";
@@ -16,7 +17,7 @@ import {
   buildVertiklRuntimeDiag,
   storePrecheckFieldsSnapshot,
 } from "@/lib/vertikl/fields-snapshot";
-import { VertiklMappingError } from "@/lib/vertikl/mappers";
+import { mapPriorityCare, VertiklMappingError } from "@/lib/vertikl/mappers";
 import { requiresSmsPhoneVerification } from "@/lib/vertikl/normalize";
 import {
   runVertiklPrecheck,
@@ -32,6 +33,7 @@ export const runtime = "nodejs";
 
 type EligibilityBody = {
   firstName?: unknown;
+  careNeeds?: unknown;
   lastName?: unknown;
   email?: unknown;
   phone?: unknown;
@@ -197,9 +199,28 @@ export async function POST(request: NextRequest) {
         ? (body.acquisition as Record<string, string>)
         : undefined,
   });
-  const precheckFields = consentLandingPageUrl
-    ? { ...fields, consent_landing_page_url: consentLandingPageUrl }
-    : fields;
+  // Acquire sends priority_care when answered; Vertikl rejects the lead (422
+  // "Precheck does not match the caller or qualification") unless the precheck
+  // carried the same qualification, so send it here too.
+  const careNeeds = Array.isArray(body.careNeeds)
+    ? (body.careNeeds.filter((v: unknown) => typeof v === "string") as CareNeedId[])
+    : [];
+  let priorityCare;
+  try {
+    priorityCare = careNeeds.length > 0 ? mapPriorityCare(careNeeds) : undefined;
+  } catch (error) {
+    console.info("[api/v2/eligibility] priority_care mapping skipped", {
+      message: error instanceof Error ? error.message : String(error),
+    });
+    priorityCare = undefined;
+  }
+  const precheckFields = {
+    ...fields,
+    ...(consentLandingPageUrl
+      ? { consent_landing_page_url: consentLandingPageUrl }
+      : {}),
+    ...(priorityCare ? { priority_care: priorityCare } : {}),
+  };
 
   const precheck = await runVertiklPrecheck({
     fields: precheckFields,
