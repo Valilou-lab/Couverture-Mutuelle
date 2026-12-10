@@ -19,10 +19,8 @@ import {
 } from "@/lib/vertikl/fields-snapshot";
 import { mapPriorityCare, VertiklMappingError } from "@/lib/vertikl/mappers";
 import { requiresSmsPhoneVerification } from "@/lib/vertikl/normalize";
-import {
-  runVertiklPrecheck,
-  V2_VERTIKL_CAMPAIGN_ID,
-} from "@/lib/vertikl/precheck";
+import { runVertiklPrecheck } from "@/lib/vertikl/precheck";
+import { resolveV2VertiklCampaign } from "@/lib/vertikl/v2-campaign";
 import {
   buildV2VertiklCoreFields,
   listFieldNames,
@@ -222,9 +220,25 @@ export async function POST(request: NextRequest) {
     ...(priorityCare ? { priority_care: priorityCare } : {}),
   };
 
+  // TikTok pages / TikTok-tagged traffic → TikTok campaign; everything else → V2 campaign.
+  const campaign = resolveV2VertiklCampaign({
+    landingPageUrl:
+      typeof body.landingPageUrl === "string" ? body.landingPageUrl : undefined,
+    consentLandingPageUrl:
+      typeof body.consentLandingPageUrl === "string"
+        ? body.consentLandingPageUrl
+        : undefined,
+    acquisition:
+      body.acquisition && typeof body.acquisition === "object"
+        ? (body.acquisition as Record<string, unknown>)
+        : undefined,
+  });
+  console.info("[api/v2/eligibility] vertikl campaign", campaign);
+
   const precheck = await runVertiklPrecheck({
     fields: precheckFields,
     idempotencyKey: randomUUID(),
+    campaignId: campaign.campaignId,
   });
 
   if (precheck.status === "TECHNICAL_ERROR") {
@@ -278,7 +292,7 @@ export async function POST(request: NextRequest) {
     precheckFields as Record<string, unknown>,
   );
   const runtime = buildVertiklRuntimeDiag({
-    campaignId: V2_VERTIKL_CAMPAIGN_ID,
+    campaignId: campaign.campaignId,
     kind: "precheck",
   });
   console.info("[api/v2/eligibility] precheck fields SAFE snapshot", {
@@ -310,6 +324,7 @@ export async function POST(request: NextRequest) {
     criteria,
     fieldsSnap: precheckFieldsSnap,
     landingUrl: consentLandingPageUrl ?? "",
+    campaignId: campaign.campaignId,
   });
 
   return NextResponse.json({

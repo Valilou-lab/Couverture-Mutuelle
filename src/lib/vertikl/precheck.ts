@@ -8,9 +8,9 @@ import {
 import type { VertiklPriorityCare } from "@/lib/vertikl/types";
 import type { V2VertiklCoreFields } from "@/lib/vertikl/v2-core-fields";
 
-/** Couverture Mutuelle V2 campaign — acquire after consent. */
-export const V2_VERTIKL_CAMPAIGN_ID =
-  "fed07381-9b38-4ff1-8cef-2d92d6b12989";
+import { V2_VERTIKL_CAMPAIGN_ID } from "@/lib/vertikl/v2-campaign";
+
+export { V2_VERTIKL_CAMPAIGN_ID };
 
 export type VertiklPrecheckBuyer = {
   id: string;
@@ -82,7 +82,10 @@ function parseBuyers(raw: unknown): VertiklPrecheckBuyer[] {
 export async function runVertiklPrecheck(input: {
   fields: VertiklPrecheckFields;
   idempotencyKey?: string;
+  /** Defaults to the V2 campaign; TikTok traffic passes the TikTok campaign. */
+  campaignId?: string;
 }): Promise<VertiklPrecheckResult> {
+  const campaignId = input.campaignId?.trim() || V2_VERTIKL_CAMPAIGN_ID;
   const apiKey = process.env.VERTIKL_API_KEY?.trim();
   if (!apiKey) {
     console.error("[vertikl/precheck] VERTIKL_API_KEY missing");
@@ -96,11 +99,11 @@ export async function runVertiklPrecheck(input: {
   const idempotencyKey = input.idempotencyKey?.trim() || randomUUID();
   const endpoint = resolveVertiklPrecheckEndpoint();
   const runtime = buildVertiklRuntimeDiag({
-    campaignId: V2_VERTIKL_CAMPAIGN_ID,
+    campaignId,
     kind: "precheck",
   });
   const payload = {
-    campaignId: V2_VERTIKL_CAMPAIGN_ID,
+    campaignId,
     fields: input.fields,
   };
 

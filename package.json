@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test --test-reporter=spec src/lib/vertikl/v2-core-fields.test.ts"
+    "test": "tsx --test --test-reporter=spec src/lib/vertikl/v2-core-fields.test.ts src/lib/vertikl/v2-campaign.test.ts"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",

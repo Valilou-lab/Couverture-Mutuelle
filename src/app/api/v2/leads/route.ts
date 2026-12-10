@@ -409,6 +409,8 @@ export async function POST(request: NextRequest) {
   }
 
   const precheckId = tokenResult.payload.precheckId;
+  // Same campaign as the precheck that reserved the buyers (TikTok or V2 default).
+  const campaignId = tokenResult.payload.campaignId ?? V2_VERTIKL_CAMPAIGN_ID;
   const submitAt = new Date().toISOString();
   const tokenIssuedAt = tokenResult.payload.issuedAt;
   const tokenExpiresAt = tokenResult.payload.expiresAt;
@@ -439,7 +441,7 @@ export async function POST(request: NextRequest) {
       remainingTtlMs != null ? Math.round(remainingTtlMs / 1000) : null,
     reservationExpired,
     consentBuyerIds: tokenResult.payload.buyerIds,
-    campaignId: V2_VERTIKL_CAMPAIGN_ID,
+    campaignId,
   });
   const acquireFieldsSnap = buildSafeFieldsSnapshot(
     fields as Record<string, unknown>,
@@ -452,7 +454,7 @@ export async function POST(request: NextRequest) {
     ? compareFieldsSnapshots(precheckFieldsSnap, acquireFieldsSnap)
     : null;
   const runtime = buildVertiklRuntimeDiag({
-    campaignId: V2_VERTIKL_CAMPAIGN_ID,
+    campaignId,
     kind: "acquire",
   });
 
@@ -512,7 +514,7 @@ export async function POST(request: NextRequest) {
   };
 
   console.info("[api/v2/leads] acquire payload shape", {
-    campaignId: V2_VERTIKL_CAMPAIGN_ID,
+    campaignId,
     precheckId,
     expiresAt: tokenResult.payload.expiresAt,
     submitAt,
@@ -552,7 +554,7 @@ export async function POST(request: NextRequest) {
     coreCompare,
   });
 
-  const result = await sendLeadToVertikl(fields, V2_VERTIKL_CAMPAIGN_ID, {
+  const result = await sendLeadToVertikl(fields, campaignId, {
     precheckId,
     buyerIds: tokenResult.payload.buyerIds,
     consentCollectedAt,
@@ -563,7 +565,7 @@ export async function POST(request: NextRequest) {
     ok: result.ok,
     httpStatus: result.httpStatus,
     failureMessage: result.failureMessage,
-    campaignId: V2_VERTIKL_CAMPAIGN_ID,
+    campaignId,
     precheckId,
     submitAt,
     endpoint: runtime.endpoint,

@@ -1,3 +1,4 @@
+import { isKnownV2CampaignId } from "@/lib/vertikl/v2-campaign";
 import type { V2PartnerId } from "./partners-registry";
 import { isV2PartnerId } from "./partners-registry";
 import {
@@ -33,6 +34,8 @@ export type V2EligibilityTokenPayload = {
    * value instead of recomputing it from the current page.
    */
   landingUrl?: string;
+  /** Vertikl campaign the precheck reserved on; acquire must use the same one. */
+  campaignId?: string;
 };
 
 function toBase64Url(value: string): string {
@@ -75,6 +78,8 @@ export function createV2EligibilityToken(input: {
   fieldsSnap?: SafeFieldsSnapshot;
   /** consent_landing_page_url sent on the precheck ("" when none). */
   landingUrl?: string;
+  /** Vertikl campaign used for the precheck. */
+  campaignId?: string;
   now?: Date;
 }): string {
   const now = input.now ?? new Date();
@@ -94,6 +99,7 @@ export function createV2EligibilityToken(input: {
     ...(typeof input.landingUrl === "string"
       ? { landingUrl: input.landingUrl }
       : {}),
+    ...(input.campaignId ? { campaignId: input.campaignId } : {}),
   };
   return `v2e2.${toBase64Url(JSON.stringify(payload))}`;
 }
@@ -151,6 +157,9 @@ export function verifyV2EligibilityToken(
           : {}),
         ...(typeof parsed.landingUrl === "string"
           ? { landingUrl: parsed.landingUrl.slice(0, 2000) }
+          : {}),
+        ...(isKnownV2CampaignId(parsed.campaignId)
+          ? { campaignId: parsed.campaignId }
           : {}),
       },
     };
