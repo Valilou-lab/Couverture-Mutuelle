@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { LegalPage } from "@/components/landing/LegalPage";
+import { PARTNERS, PARTNERS_UPDATED_AT } from "@/lib/partners";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité — Couverture Mutuelle",
@@ -31,7 +32,7 @@ export default function ConfidentialitePage() {
       titleClassName="text-brand"
     >
       <p className="text-sm text-zinc-500">
-        Dernière mise à jour&nbsp;: 4 décembre 2026
+        Dernière mise à jour&nbsp;: 15 décembre 2026
       </p>
 
       <SectionTitle>1. Qui sommes-nous&nbsp;?</SectionTitle>
@@ -111,6 +112,13 @@ export default function ConfidentialitePage() {
         <li>informations relatives à votre consentement.</li>
       </ul>
       <p>
+        Ces données sont collectées directement auprès de vous, sur le site
+        Couverture Mutuelle ou dans nos formulaires publicitaires sur Facebook
+        et Instagram. Dans ce second cas, Meta traite également vos données
+        conformément à sa propre politique d’utilisation des données, présentée
+        dans le formulaire.
+      </p>
+      <p>
         Nous pouvons également collecter certaines données techniques nécessaires
         au fonctionnement, à la sécurité et à la mesure des performances du site,
         telles que l’adresse IP, le type de navigateur, le type d’appareil, la
@@ -184,6 +192,26 @@ export default function ConfidentialitePage() {
         communications par téléphone, SMS, WhatsApp et email.
       </p>
 
+      <SubTitle>
+        Les informations pouvant révéler des données de santé
+      </SubTitle>
+      <p>
+        Nous ne vous demandons aucune information médicale (diagnostic,
+        traitement, pathologie ou état de santé). Nos questions portent
+        uniquement sur les garanties que vous souhaitez privilégier, par exemple
+        le dentaire, l’optique ou l’hospitalisation.
+      </p>
+      <p>
+        Lorsque ces réponses sont susceptibles de révéler indirectement des
+        informations sur votre santé, elles ne sont traitées qu’avec votre
+        consentement explicite, donné en validant le formulaire et en cochant la
+        case de consentement. Elles servent uniquement à orienter votre demande
+        vers un courtier partenaire adapté et ne sont transmises qu’aux
+        partenaires listés en section&nbsp;5. Vous pouvez retirer ce
+        consentement à tout moment, dans les conditions décrites en
+        section&nbsp;8.
+      </p>
+
       <SubTitle>Votre demande de service</SubTitle>
       <p>
         Lorsque le traitement de certaines informations est nécessaire pour
@@ -208,34 +236,61 @@ export default function ConfidentialitePage() {
         5. Transmission de vos données à nos partenaires
       </SectionTitle>
       <p>
-        Couverture Mutuelle travaille avec différents professionnels susceptibles
-        de proposer des solutions de complémentaire santé.
+        Couverture Mutuelle travaille avec des courtiers en assurance
+        immatriculés à l’ORIAS, qui peuvent vous conseiller et vous proposer des
+        solutions de complémentaire santé.
       </p>
       <p>
         Lorsque vous y avez expressément consenti, les informations nécessaires
-        au traitement de votre demande peuvent être transmises aux partenaires
-        concernés.
+        au traitement de votre demande peuvent être transmises à un ou plusieurs
+        des partenaires listés ci-dessous, qui pourront alors vous contacter.
       </p>
-      <p>Il peut notamment s’agir&nbsp;:</p>
-      <ul>
-        <li>de courtiers en assurance&nbsp;;</li>
-        <li>d’intermédiaires d’assurance&nbsp;;</li>
-        <li>de compagnies d’assurance&nbsp;;</li>
-        <li>de mutuelles&nbsp;;</li>
-        <li>
-          ou d’autres professionnels habilités à proposer des contrats de
-          complémentaire santé.
-        </li>
-      </ul>
+
+      <div id="partenaires" className="scroll-mt-24">
+        <SubTitle>Liste de nos partenaires</SubTitle>
+        <p className="text-sm text-zinc-500">
+          Liste à jour au {PARTNERS_UPDATED_AT}
+        </p>
+        <ul>
+          {PARTNERS.map((partner) => (
+            <li key={`${partner.name}-${partner.orias}`}>
+              <strong>{partner.name}</strong>, courtier en assurance, ORIAS
+              n°&nbsp;{partner.orias}&nbsp;:{" "}
+              <a
+                href={partner.privacyPolicyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand hover:underline"
+              >
+                politique de confidentialité
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Chaque partenaire est responsable du traitement des données qu’il
+          reçoit, dans les conditions décrites dans sa propre politique de
+          confidentialité. Cette liste est également consultable sur la page{" "}
+          <Link
+            href="/partenaires"
+            className="font-medium text-brand hover:underline"
+          >
+            Nos partenaires
+          </Link>
+          .
+        </p>
+      </div>
+
       <p>
-        La liste des partenaires susceptibles de recevoir vos données est
-        accessible depuis le formulaire au moment où votre consentement est
-        demandé, ainsi que depuis le site Couverture Mutuelle.
+        Cette liste est accessible au moment où votre consentement est
+        demandé&nbsp;: depuis le formulaire du site, et depuis le lien vers la
+        présente politique présent dans nos formulaires publicitaires sur
+        Facebook et Instagram.
       </p>
       <p>
-        La liste des partenaires peut évoluer. Nous conservons les informations
-        permettant d’identifier les partenaires associés à votre consentement et
-        à votre demande.
+        La liste des partenaires peut évoluer. Toute modification est datée
+        ci-dessus. Nous conservons les informations permettant d’identifier les
+        partenaires associés à votre consentement et à votre demande.
       </p>
       <p>
         Vos données ne sont pas transmises à des partenaires pour des finalités
@@ -247,8 +302,9 @@ export default function ConfidentialitePage() {
         6. Votre consentement à être contacté(e)
       </SectionTitle>
       <p>
-        Lorsque vous cochez la case de consentement présente dans notre
-        formulaire, vous acceptez expressément d’être contacté(e) par Couverture
+        Lorsque vous cochez la case de consentement présente dans nos
+        formulaires, sur le site ou dans nos formulaires publicitaires sur
+        Facebook et Instagram, vous acceptez expressément d’être contacté(e) par Couverture
         Mutuelle et ses courtiers partenaires afin d’être conseillé(e) et de
         recevoir des offres de complémentaire santé.
       </p>
@@ -270,8 +326,11 @@ export default function ConfidentialitePage() {
         Votre consentement résulte d’une action volontaire de votre part.
       </p>
       <p>
-        Vous pouvez consulter la liste des partenaires avant de donner votre
-        consentement.
+        Vous pouvez consulter la{" "}
+        <a href="#partenaires" className="font-medium text-brand hover:underline">
+          liste des partenaires
+        </a>{" "}
+        avant de donner votre consentement.
       </p>
 
       <SectionTitle>7. Consentement au démarchage téléphonique</SectionTitle>
