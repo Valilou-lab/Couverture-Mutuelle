@@ -13,6 +13,7 @@ import {
 import { createV2EligibilityToken } from "@/lib/v2/eligibility-token";
 import { mapVertiklBuyerToDisplay } from "@/lib/v2/vertikl-buyer-map";
 import { buildConsentLandingPageUrl } from "@/lib/vertikl/build-payload";
+import { getClientIp } from "@/lib/vertikl/consent-ip";
 import {
   buildVertiklRuntimeDiag,
   storePrecheckFieldsSnapshot,
@@ -212,8 +213,11 @@ export async function POST(request: NextRequest) {
     });
     priorityCare = undefined;
   }
+  // Required by the V2 campaigns. Read once here and reused on acquire.
+  const consentIpAddress = getClientIp(request.headers);
   const precheckFields = {
     ...fields,
+    ...(consentIpAddress ? { consent_ip_address: consentIpAddress } : {}),
     ...(consentLandingPageUrl
       ? { consent_landing_page_url: consentLandingPageUrl }
       : {}),
@@ -324,6 +328,7 @@ export async function POST(request: NextRequest) {
     criteria,
     fieldsSnap: precheckFieldsSnap,
     landingUrl: consentLandingPageUrl ?? "",
+    ipAddress: consentIpAddress ?? "",
     campaignId: campaign.campaignId,
   });
 

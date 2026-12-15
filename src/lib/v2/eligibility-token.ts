@@ -34,6 +34,11 @@ export type V2EligibilityTokenPayload = {
    * value instead of recomputing it from the current page.
    */
   landingUrl?: string;
+  /**
+   * Exact consent_ip_address sent on the precheck ("" when none was sent).
+   * Acquire reuses it verbatim, never the IP of its own request.
+   */
+  ipAddress?: string;
   /** Vertikl campaign the precheck reserved on; acquire must use the same one. */
   campaignId?: string;
 };
@@ -78,6 +83,8 @@ export function createV2EligibilityToken(input: {
   fieldsSnap?: SafeFieldsSnapshot;
   /** consent_landing_page_url sent on the precheck ("" when none). */
   landingUrl?: string;
+  /** consent_ip_address sent on the precheck ("" when none). */
+  ipAddress?: string;
   /** Vertikl campaign used for the precheck. */
   campaignId?: string;
   now?: Date;
@@ -98,6 +105,9 @@ export function createV2EligibilityToken(input: {
     ...(input.fieldsSnap ? { fieldsSnap: input.fieldsSnap } : {}),
     ...(typeof input.landingUrl === "string"
       ? { landingUrl: input.landingUrl }
+      : {}),
+    ...(typeof input.ipAddress === "string"
+      ? { ipAddress: input.ipAddress }
       : {}),
     ...(input.campaignId ? { campaignId: input.campaignId } : {}),
   };
@@ -157,6 +167,9 @@ export function verifyV2EligibilityToken(
           : {}),
         ...(typeof parsed.landingUrl === "string"
           ? { landingUrl: parsed.landingUrl.slice(0, 2000) }
+          : {}),
+        ...(typeof parsed.ipAddress === "string"
+          ? { ipAddress: parsed.ipAddress.slice(0, 64) }
           : {}),
         ...(isKnownV2CampaignId(parsed.campaignId)
           ? { campaignId: parsed.campaignId }

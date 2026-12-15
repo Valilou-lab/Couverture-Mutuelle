@@ -37,6 +37,7 @@ import {
   buildConsentLandingPageUrl,
   buildVertiklFields,
 } from "@/lib/vertikl/build-payload";
+import { acquireConsentIp, getClientIp } from "@/lib/vertikl/consent-ip";
 import { sendLeadToVertikl } from "@/lib/vertikl/client";
 import {
   buildSafeFieldsSnapshot,
@@ -81,22 +82,6 @@ function failure(status: number, error: string, code?: V2LeadErrorResponse["code
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function getClientIp(request: Request): string | undefined {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-  const vercelIp = request.headers.get("x-vercel-forwarded-for");
-  if (vercelIp) {
-    const first = vercelIp.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return undefined;
 }
 
 function sanitizeAcquisition(raw: unknown): AcquisitionParams | undefined {
@@ -366,7 +351,7 @@ export async function POST(request: NextRequest) {
   // Consent clock for root consent.collected_at (ISO-8601 with ms — Vertikl prod).
   const consentAt = new Date();
   const consentCollectedAt = consentAt.toISOString();
-  const ipAddress = getClientIp(request);
+  const ipAddress = getClientIp(request.headers);
   const userAgent = request.headers.get("user-agent")?.trim() || undefined;
 
   const consentVariant =
@@ -406,6 +391,15 @@ export async function POST(request: NextRequest) {
     fields.consent_landing_page_url = consentLandingPageUrl;
   } else {
     delete fields.consent_landing_page_url;
+  }
+
+  // Same IP as the precheck (never this request's own IP): Vertikl rejects an
+  // acquire whose qualification differs from the precheck.
+  const consentIpAddress = acquireConsentIp(tokenResult.payload.ipAddress);
+  if (consentIpAddress) {
+    fields.consent_ip_address = consentIpAddress;
+  } else {
+    delete fields.consent_ip_address;
   }
 
   const precheckId = tokenResult.payload.precheckId;

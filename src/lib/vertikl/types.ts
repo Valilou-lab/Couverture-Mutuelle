@@ -98,6 +98,11 @@ export type VertiklLeadFields = {
    * Optional — landing page address only (origin + pathname, no query string).
    */
   consent_landing_page_url?: string;
+  /**
+   * Visitor IP (required on the V2 campaigns). Read on the precheck and
+   * reused verbatim on acquire.
+   */
+  consent_ip_address?: string;
 };
 
 export type VertiklLeadPayload = {
