@@ -81,6 +81,10 @@ import {
   LeaderChoiceStep,
   LeaderIdentityStep,
 } from "./leader/LeaderSteps";
+import {
+  clarityStepEventName,
+  trackClarityFormEvent,
+} from "@/lib/clarity-funnel";
 
 const ADVANCE_DELAY_MS = 320;
 
@@ -238,6 +242,14 @@ export function QuoteFormV2({
   useEffect(() => {
     onStepChange?.(step, questionNumber);
   }, [onStepChange, questionNumber, step]);
+  // Clarity funnel: one event per screen reached (no answers sent).
+  useEffect(() => {
+    const n = flowIndex >= 0 ? flowIndex + 1 : flowSteps.length + 1;
+    trackClarityFormEvent(clarityStepEventName(n, step));
+  }, [flowIndex, flowSteps.length, step]);
+  useEffect(() => {
+    if (eligibilityError) trackClarityFormEvent("form_precheck_refused");
+  }, [eligibilityError]);
 
   const patch = useCallback((partial: Partial<QuoteFormData>) => {
     setData((prev) => ({ ...prev, ...partial }));
