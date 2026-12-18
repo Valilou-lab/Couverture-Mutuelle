@@ -350,8 +350,8 @@ export function MutuelleSeniorLanding({
       }`}
     >
       {/* Logo + titre */}
-      <header className="bg-white px-4 pb-5 pt-5 lg:pb-6 lg:pt-4">
-        <div className="mx-auto flex max-w-[900px] flex-col items-center gap-5 lg:gap-3">
+      <header className="bg-white px-4 pb-2.5 pt-2 lg:pb-6 lg:pt-4">
+        <div className="mx-auto flex max-w-[900px] flex-col items-center gap-1.5 lg:gap-3">
           <Image
             src="/logo-couverture-mutuelle.png"
             alt="Couverture Mutuelle"
@@ -359,21 +359,21 @@ export function MutuelleSeniorLanding({
             height={357}
             loading="eager"
             fetchPriority="high"
-            className="block h-[78px] w-auto lg:h-[76px]"
+            className="block h-[46px] w-auto lg:h-[76px]"
           />
-          <h1 className="text-center text-[1.95rem] font-bold uppercase leading-[1.3] text-[#3b0764] lg:text-[1.95rem] lg:leading-[1.25]">
+          <h1 className="text-center text-[1.3rem] font-bold uppercase leading-[1.2] text-[#3b0764] lg:text-[1.95rem] lg:leading-[1.25]">
             <HeroTitle text={h1} accent={h1Accent} accentColor={h1AccentColor} />
           </h1>
         </div>
       </header>
 
       {/* Formulaire */}
-      <section className="bg-[#f3efff] px-3 py-3 lg:py-2.5">
+      <section className="bg-[#f3efff] px-3 py-2 lg:py-2.5">
         <div
           id="devis"
           className="mx-auto max-w-[1024px] scroll-mt-2 overflow-hidden rounded-[16px] border-[5px] border-[#7c3aed] bg-white"
         >
-          <p className="leader-card-bar bg-[#7c3aed] px-4 pb-3 pt-2 text-center text-[2.25rem] leading-[1.2] text-white lg:pb-2 lg:pt-1.5 lg:text-[1.95rem]">
+          <p className="leader-card-bar bg-[#7c3aed] px-3 pb-2 pt-1 text-center text-[1.25rem] leading-[1.2] text-white lg:pb-2 lg:pt-1.5 lg:text-[1.95rem]">
             {cardLine1}
             <br />
             {cardLine2}
@@ -388,7 +388,7 @@ export function MutuelleSeniorLanding({
               loading="eager"
               className="pointer-events-none absolute z-10 left-[4%] top-[58%] hidden h-auto w-[340px] -translate-y-1/2 lg:block"
             />
-            <div className="mx-auto w-full max-w-[520px] px-3 pb-6 pt-4 lg:max-w-none lg:px-0 lg:py-0">
+            <div className="mx-auto w-full max-w-[520px] px-3 pb-6 pt-2 lg:max-w-none lg:px-0 lg:py-0">
               <QuoteFormV2
                 leaderSkin
                 combineEmailAndPhone={combineEmailAndPhone}
