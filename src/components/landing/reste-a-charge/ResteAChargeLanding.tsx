@@ -85,6 +85,7 @@ export function ResteAChargeLanding({
                 <SeniorQuoteForm
                   redesignIntro="mobile"
                   askCareNeedsFirst
+                  skipCurrentMutualTariff
                   lpV2Desktop
                   onStepChange={onStepChange}
                 />

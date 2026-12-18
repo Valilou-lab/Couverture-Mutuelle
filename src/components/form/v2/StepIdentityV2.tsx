@@ -2,7 +2,8 @@
 
 import { FormNavigation } from "@/components/form/FormNavigation";
 import type { QuoteFormData } from "@/components/form/types";
-import type { FieldErrors } from "@/components/form/validation";
+import { validateStep, type FieldErrors } from "@/components/form/validation";
+import { normalizePostalCode } from "@/lib/location-service";
 import {
   SENIOR_ERROR,
   SENIOR_LABEL,
@@ -13,6 +14,8 @@ type Props = {
   data: QuoteFormData;
   errors: FieldErrors;
   disabled?: boolean;
+  /** `/tranches-age` — the postal code is asked here, not on its own screen. */
+  askPostalCode?: boolean;
   onPatch: (patch: Partial<QuoteFormData>) => void;
   onNext: () => void;
 };
@@ -24,6 +27,10 @@ export function validateV2IdentityNames(data: QuoteFormData): FieldErrors {
   return errors;
 }
 
+export function validateV2PostalCode(data: QuoteFormData): FieldErrors {
+  return validateStep("birthAndPostal", data, { skipOwnBirthDate: true });
+}
+
 /**
  * V2 — prénom / nom avant e-mail, puis téléphone.
  */
@@ -31,12 +38,15 @@ export function StepIdentityV2({
   data,
   errors,
   disabled = false,
+  askPostalCode = false,
   onPatch,
   onNext,
 }: Props) {
   const inputClass = useFormInputClass();
   const canContinue =
-    Boolean(data.firstName.trim()) && Boolean(data.lastName.trim());
+    Boolean(data.firstName.trim()) &&
+    Boolean(data.lastName.trim()) &&
+    (!askPostalCode || Object.keys(validateV2PostalCode(data)).length === 0);
 
   return (
     <div>
@@ -82,6 +92,32 @@ export function StepIdentityV2({
           ) : null}
         </div>
       </div>
+
+      {askPostalCode ? (
+        <div className="mt-4">
+          <label htmlFor="v2-postalCode" className={SENIOR_LABEL}>
+            Votre code postal
+          </label>
+          <input
+            id="v2-postalCode"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            maxLength={5}
+            placeholder="Ex. 13006"
+            value={data.postalCode}
+            disabled={disabled}
+            onChange={(event) =>
+              onPatch({ postalCode: normalizePostalCode(event.target.value) })
+            }
+            className={inputClass}
+          />
+          {errors.postalCode ? (
+            <p className={SENIOR_ERROR} role="alert">
+              {errors.postalCode}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       <FormNavigation
         onNext={onNext}

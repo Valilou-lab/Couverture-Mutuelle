@@ -71,6 +71,7 @@ import { StepEmailPhoneV2 } from "./StepEmailPhoneV2";
 import {
   StepIdentityV2,
   validateV2IdentityNames,
+  validateV2PostalCode,
 } from "./StepIdentityV2";
 import { StepSearchingV2 } from "./StepSearchingV2";
 import { StepEligiblePartnersV2 } from "./StepEligiblePartnersV2";
@@ -319,10 +320,7 @@ export function QuoteFormV2({
 
   const goNextFromBirthAndPostal = useCallback(() => {
     if (isAdvancing) return;
-    // When age was collected first, DOB is already synthesized — only postal.
-    const stepErrors = validateStep("birthAndPostal", data, {
-      skipOwnBirthDate: askAgeInsteadOfBirthDate,
-    });
+    const stepErrors = validateStep("birthAndPostal", data);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
       return;
@@ -331,6 +329,24 @@ export function QuoteFormV2({
     const idx = questionSteps.indexOf("birthAndPostal");
     if (idx >= 0) trackTikTokFormStepCompleted(idx + 1, "birthAndPostal");
     advanceAfterDelay(questionSteps[idx + 1] ?? "identity");
+  }, [advanceAfterDelay, data, isAdvancing, questionSteps]);
+
+  const goNextFromIdentity = useCallback(() => {
+    if (isAdvancing) return;
+    const stepErrors = {
+      ...validateV2IdentityNames(data),
+      ...(askAgeInsteadOfBirthDate ? validateV2PostalCode(data) : {}),
+    };
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors(stepErrors);
+      return;
+    }
+    setErrors({});
+    const idx = questionSteps.indexOf("identity");
+    if (askAgeInsteadOfBirthDate) {
+      trackTikTokFormStepCompleted(idx + 1, "identity");
+    }
+    advanceAfterDelay(questionSteps[idx + 1] ?? "email");
   }, [
     advanceAfterDelay,
     askAgeInsteadOfBirthDate,
@@ -338,18 +354,6 @@ export function QuoteFormV2({
     isAdvancing,
     questionSteps,
   ]);
-
-  const goNextFromIdentity = useCallback(() => {
-    if (isAdvancing) return;
-    const stepErrors = validateV2IdentityNames(data);
-    if (Object.keys(stepErrors).length > 0) {
-      setErrors(stepErrors);
-      return;
-    }
-    setErrors({});
-    const idx = questionSteps.indexOf("identity");
-    advanceAfterDelay(questionSteps[idx + 1] ?? "email");
-  }, [advanceAfterDelay, data, isAdvancing, questionSteps]);
 
   const eligibilityInFlightRef = useRef(false);
   const lastEligibilityTokenRef = useRef<string | null>(null);
@@ -951,8 +955,6 @@ export function QuoteFormV2({
           data={data}
           errors={errors}
           disabled={isAdvancing}
-          hideOwnBirthDate={askAgeInsteadOfBirthDate}
-          hidePostalCode={false}
           onChangeBirthDate={(birthDate) => patch({ birthDate })}
           onPostalCode={setPostalCode}
           onNext={goNextFromBirthAndPostal}
@@ -964,6 +966,7 @@ export function QuoteFormV2({
           data={data}
           errors={errors}
           disabled={isAdvancing}
+          askPostalCode={askAgeInsteadOfBirthDate}
           onPatch={patch}
           onNext={goNextFromIdentity}
         />

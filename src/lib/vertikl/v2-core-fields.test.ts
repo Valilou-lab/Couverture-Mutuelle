@@ -213,6 +213,9 @@ describe("V2 Vertikl core fields (precheck ↔ acquire)", () => {
       }).length,
       7,
     );
+    const ageFirst = getV2ProgressSteps({ askAgeInsteadOfBirthDate: true });
+    assert.equal(ageFirst.length, 7);
+    assert.equal(ageFirst.includes("birthAndPostal"), false);
   });
 });
 

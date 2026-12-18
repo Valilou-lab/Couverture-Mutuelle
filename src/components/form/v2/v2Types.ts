@@ -73,9 +73,9 @@ export type V2FormVariantOptions = {
   /** `/mutuelle-senior` — same questions, competitor-style look (UI only). */
   leaderSkin?: boolean;
   /**
-   * `/tiktok-pierre` only. Drops « Êtes-vous couvert(e) par une mutuelle ? ».
+   * `/tiktok-pierre` and `/reste-a-charge`. Drops « Êtes-vous couvert(e) par une mutuelle ? ».
    * Pair with `askCareNeedsFirst`. Vertikl still receives `currently_insured`
-   * (the form defaults it to oui, because this ad speaks to people who already pay).
+   * (the form defaults it to oui, because these ads speak to people who already pay).
    */
   skipCurrentMutualTariff?: boolean;
 };
@@ -113,10 +113,10 @@ export function getV2QuestionSteps(
   steps.push(
     "coveredPersons",
     "professionalStatus",
-    "birthAndPostal",
-    "identity",
-    "email",
   );
+  // With the age already asked, only the postal code is left: identity asks it.
+  if (!options.askAgeInsteadOfBirthDate) steps.push("birthAndPostal");
+  steps.push("identity", "email");
   return steps;
 }
 

@@ -26,6 +26,8 @@ type SeniorQuoteFormProps = {
   askAgeInsteadOfBirthDate?: boolean;
   /** `/reste-a-charge` only — care-priorities (hospitalisation, dentaire…) first. */
   askCareNeedsFirst?: boolean;
+  /** `/reste-a-charge` only — no « Êtes-vous couvert(e) ? », lead sent as insured. */
+  skipCurrentMutualTariff?: boolean;
   /**
    * Independent V2 URLs: visual flag only — lead path is always QuoteFormV2.
    */
@@ -44,11 +46,13 @@ export function SeniorQuoteForm({
   consentVariant = "senior",
   askAgeInsteadOfBirthDate = false,
   askCareNeedsFirst = false,
+  skipCurrentMutualTariff = false,
   lpV2Desktop = false,
 }: SeniorQuoteFormProps = {}) {
   const v2Props: QuoteFormV2Props = {
     askAgeInsteadOfBirthDate,
     askCareNeedsFirst,
+    skipCurrentMutualTariff,
     consentVariant,
     careNeedsTitle: askCareNeedsFirst
       ? "Sur quels soins voulez-vous être mieux remboursé(e)\u00a0?"

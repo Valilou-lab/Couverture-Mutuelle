@@ -35,7 +35,11 @@ export function ResteAChargeHero({
         className="mx-auto w-full max-w-[560px] scroll-mt-4 px-4 pb-5 pt-4 lg:pb-0 lg:pt-0"
       >
         <TikTokFunnelTracker />
-        <SeniorQuoteForm redesignIntro="mobile" askCareNeedsFirst />
+        <SeniorQuoteForm
+          redesignIntro="mobile"
+          askCareNeedsFirst
+          skipCurrentMutualTariff
+        />
       </div>
     );
   }
