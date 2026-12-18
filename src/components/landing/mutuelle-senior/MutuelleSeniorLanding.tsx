@@ -361,7 +361,7 @@ export function MutuelleSeniorLanding({
             fetchPriority="high"
             className="block h-[46px] w-auto lg:h-[76px]"
           />
-          <h1 className="text-center text-[1.3rem] font-bold uppercase leading-[1.2] text-[#3b0764] lg:text-[1.95rem] lg:leading-[1.25]">
+          <h1 className="whitespace-pre-line text-center text-[1.3rem] font-bold uppercase leading-[1.2] text-[#3b0764] lg:text-[1.95rem] lg:leading-[1.25]">
             <HeroTitle text={h1} accent={h1Accent} accentColor={h1AccentColor} />
           </h1>
         </div>
