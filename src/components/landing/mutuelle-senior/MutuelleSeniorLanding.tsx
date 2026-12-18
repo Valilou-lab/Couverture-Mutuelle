@@ -11,9 +11,7 @@ import { useCookieConsent } from "@/context/CookieConsentContext";
  * `/mutuelle-senior` and `/tiktok`: same layout, fonts and form flow as the
  * competitor senior LP Romain picked, in Couverture Mutuelle colours. The form
  * is QuoteFormV2 with `leaderSkin` (same OTP → Vertikl precheck → consent →
- * acquire tail and tracking as every CM lead LP). `/tiktok` and
- * `/tiktok-pierre` set `combineEmailAndPhone`, so email and phone share one
- * screen. Pierre can pass its own `hero` copy; the default stays this page.
+ * acquire tail and tracking as every CM lead LP). Pierre can pass its own `hero` copy; the default stays this page.
  */
 
 const H2 =
@@ -314,7 +312,6 @@ function HeroTitle({
 
 export function MutuelleSeniorLanding({
   className,
-  combineEmailAndPhone = false,
   askCareNeedsFirst = false,
   skipCurrentMutualTariff = false,
   contactStepTitle,
@@ -322,8 +319,6 @@ export function MutuelleSeniorLanding({
   hero,
 }: {
   className?: string;
-  /** `/tiktok` and `/tiktok-pierre`. Email and phone share one screen. */
-  combineEmailAndPhone?: boolean;
   /** `/tiktok-pierre`. Care priorities (dentaire, hospitalisation…) first. */
   askCareNeedsFirst?: boolean;
   /** `/tiktok-pierre`. Removes the mutual-coverage question. */
@@ -391,7 +386,6 @@ export function MutuelleSeniorLanding({
             <div className="mx-auto w-full max-w-[520px] px-3 pb-6 pt-2 lg:max-w-none lg:px-0 lg:py-0">
               <QuoteFormV2
                 leaderSkin
-                combineEmailAndPhone={combineEmailAndPhone}
                 askCareNeedsFirst={askCareNeedsFirst}
                 skipCurrentMutualTariff={skipCurrentMutualTariff}
                 contactStepTitle={contactStepTitle}

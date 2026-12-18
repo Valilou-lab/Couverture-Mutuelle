@@ -19,7 +19,6 @@ export default function TikTokLandingPage() {
       <TikTokFunnelTracker />
       <MutuelleSeniorLanding
         className="lp-mutuelle-senior"
-        combineEmailAndPhone
       />
     </>
   );

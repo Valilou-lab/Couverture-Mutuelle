@@ -52,6 +52,7 @@ import { scrollQuoteFormIntoView } from "@/components/form/scrollQuoteFormIntoVi
 import {
   ELIGIBILITY_MIN_LOADING_MS,
   getV2FlowSteps,
+  getV2ProgressSteps,
   getV2QuestionSteps,
   isV2FormFocusStep,
   type EligiblePartner,
@@ -66,8 +67,7 @@ import {
   verifyPhoneOtp,
 } from "./adapters/otpClient";
 import { submitV2Lead } from "./adapters/leadClient";
-import { StepEmailV2 } from "./StepEmailV2";
-import { StepPhoneV2 } from "./StepPhoneV2";
+import { StepEmailPhoneV2 } from "@/components/form/v2/StepEmailPhoneV2";
 import {
   StepIdentityV2,
   validateV2IdentityNames,
@@ -156,6 +156,10 @@ export function QuoteFormTestUtm({
     () => getV2QuestionSteps(variantOptions),
     [variantOptions],
   );
+  const progressSteps = useMemo(
+    () => getV2ProgressSteps(variantOptions),
+    [variantOptions],
+  );
   const flowSteps = useMemo(
     () => getV2FlowSteps(variantOptions),
     [variantOptions],
@@ -191,7 +195,8 @@ export function QuoteFormTestUtm({
   const [resendCooldownSec, setResendCooldownSec] = useState(0);
 
   const questionStepIndex = questionSteps.indexOf(step);
-  const showProgress = questionStepIndex >= 0;
+  const progressIndex = progressSteps.indexOf(step);
+  const showProgress = progressIndex >= 0;
   const flowIndex = flowSteps.indexOf(step);
   const canGoBack =
     step !== "confirmation" &&
@@ -199,12 +204,7 @@ export function QuoteFormTestUtm({
     !(step === "phoneVerify" && (otpVerifying || otpSending)) &&
     flowIndex > 0;
 
-  const progressCurrent = useMemo(() => {
-    if (!showProgress) return questionSteps.length;
-    return questionStepIndex + 1;
-  }, [questionStepIndex, questionSteps.length, showProgress]);
-
-  const questionNumber = showProgress ? progressCurrent : null;
+  const questionNumber = questionStepIndex >= 0 ? questionStepIndex + 1 : null;
   const formFocused = isV2FormFocusStep(step, questionNumber);
   useDevisLandingFocus(formFocused, formRootRef);
   useEffect(() => {
@@ -240,12 +240,12 @@ export function QuoteFormTestUtm({
     if (isAdvancing || isCheckingEligibility || otpVerifying) return;
     if (step === "eligiblePartners" || step === "searching") {
       goTo(
-        requiresSmsPhoneVerification(data.phone) ? "phoneVerify" : "phone",
+        requiresSmsPhoneVerification(data.phone) ? "phoneVerify" : "email",
       );
       return;
     }
     if (step === "phoneVerify") {
-      goTo("phone");
+      goTo("email");
       return;
     }
     const idx = flowSteps.indexOf(step);
@@ -329,12 +329,6 @@ export function QuoteFormTestUtm({
     const idx = questionSteps.indexOf("identity");
     advanceAfterDelay(questionSteps[idx + 1] ?? "email");
   }, [advanceAfterDelay, data, isAdvancing, questionSteps]);
-
-  const goNextFromEmail = useCallback(() => {
-    if (isAdvancing) return;
-    setErrors({});
-    advanceAfterDelay("phone");
-  }, [advanceAfterDelay, isAdvancing]);
 
   const eligibilityInFlightRef = useRef(false);
   const lastEligibilityTokenRef = useRef<string | null>(null);
@@ -954,17 +948,7 @@ export function QuoteFormTestUtm({
       ) : null}
 
       {step === "email" ? (
-        <StepEmailV2
-          data={data}
-          errors={errors}
-          disabled={isAdvancing}
-          onPatch={patch}
-          onNext={goNextFromEmail}
-        />
-      ) : null}
-
-      {step === "phone" ? (
-        <StepPhoneV2
+        <StepEmailPhoneV2
           data={data}
           errors={errors}
           disabled={
@@ -1024,7 +1008,7 @@ export function QuoteFormTestUtm({
             setOtpError(null);
             setOtpErrorCode(null);
             setOtpStatus(null);
-            goTo("phone");
+            goTo("email");
           }}
         />
       ) : null}
@@ -1072,8 +1056,8 @@ export function QuoteFormTestUtm({
             ) : null}
             {showProgress ? (
               <ProgressBar
-                current={progressCurrent}
-                total={questionSteps.length}
+                current={progressIndex + 1}
+                total={progressSteps.length}
                 durationLabel={progressDurationLabel}
               />
             ) : null}

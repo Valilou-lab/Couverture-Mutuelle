@@ -46,8 +46,7 @@ type EmailUiState =
     };
 
 /**
- * `/tiktok` only. Email and phone on one screen, with the same fields,
- * help texts, SMS notice and validation as the two separate steps.
+ * Email and phone on one screen, with the SMS notice. Used by every quote form.
  */
 export function StepEmailPhoneV2({
   data,

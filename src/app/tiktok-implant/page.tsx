@@ -20,7 +20,6 @@ export default function TikTokImplantLandingPage() {
       <TikTokFunnelTracker />
       <MutuelleSeniorLanding
         className="lp-mutuelle-senior lp-tiktok-implant"
-        combineEmailAndPhone
         hero={tiktokImplantHero}
       />
     </>

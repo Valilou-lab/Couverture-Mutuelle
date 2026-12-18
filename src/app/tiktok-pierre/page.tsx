@@ -24,7 +24,6 @@ export default function TikTokPierreLandingPage() {
       <TikTokFunnelTracker />
       <MutuelleSeniorLanding
         className="lp-mutuelle-senior lp-tiktok-pierre"
-        combineEmailAndPhone
         askCareNeedsFirst
         skipCurrentMutualTariff
         contactStepTitle={tiktokPierreContactTitle}

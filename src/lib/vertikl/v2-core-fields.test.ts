@@ -18,6 +18,7 @@ import {
 } from "@/lib/vertikl/build-payload";
 import {
   getV2FlowSteps,
+  getV2ProgressSteps,
   getV2QuestionSteps,
 } from "@/components/form/v2/v2Types";
 import {
@@ -165,7 +166,6 @@ describe("V2 Vertikl core fields (precheck ↔ acquire)", () => {
     const steps = getV2QuestionSteps({
       askCareNeedsFirst: true,
       skipCurrentMutualTariff: true,
-      combineEmailAndPhone: true,
     });
     assert.deepEqual(steps, [
       "careNeeds",
@@ -177,10 +177,6 @@ describe("V2 Vertikl core fields (precheck ↔ acquire)", () => {
     ]);
     assert.equal(getV2QuestionSteps()[0], "currentMutualTariff");
     assert.equal(
-      getV2QuestionSteps({ combineEmailAndPhone: true })[0],
-      "currentMutualTariff",
-    );
-    assert.equal(
       getV2QuestionSteps({ askCareNeedsFirst: true }).includes(
         "currentMutualTariff",
       ),
@@ -190,29 +186,32 @@ describe("V2 Vertikl core fields (precheck ↔ acquire)", () => {
       getV2FlowSteps({
         askCareNeedsFirst: true,
         skipCurrentMutualTariff: true,
-        combineEmailAndPhone: true,
-      }).slice(
+        }).slice(
         getV2FlowSteps({
           askCareNeedsFirst: true,
           skipCurrentMutualTariff: true,
-          combineEmailAndPhone: true,
-        }).indexOf("phoneVerify"),
+            }).indexOf("phoneVerify"),
       ),
       ["phoneVerify", "searching", "eligiblePartners", "confirmation"],
     );
   });
 
-  it("drops only the separate phone question when email and phone are combined", () => {
-    const base = getV2QuestionSteps();
-    const combined = getV2QuestionSteps({ combineEmailAndPhone: true });
-    assert.equal(combined.length, base.length - 1);
-    assert.equal(combined.includes("phone"), false);
-    assert.equal(combined.at(-1), "email");
-    assert.deepEqual(
-      getV2FlowSteps({ combineEmailAndPhone: true }).slice(
-        getV2FlowSteps({ combineEmailAndPhone: true }).indexOf("phoneVerify"),
-      ),
-      ["phoneVerify", "searching", "eligiblePartners", "confirmation"],
+  it("asks email and phone on one screen, then counts the SMS code as step 7", () => {
+    assert.deepEqual(getV2ProgressSteps(), [
+      "currentMutualTariff",
+      "coveredPersons",
+      "professionalStatus",
+      "birthAndPostal",
+      "identity",
+      "email",
+      "phoneVerify",
+    ]);
+    assert.equal(
+      getV2ProgressSteps({
+        askCareNeedsFirst: true,
+        skipCurrentMutualTariff: true,
+      }).length,
+      7,
     );
   });
 });
@@ -385,7 +384,7 @@ describe("/tiktok-implant attribution", () => {
     assert.equal(tiktokImplantHero.cardLine1, "Obtenez votre devis");
     assert.equal(tiktokImplantHero.cardLine2, "personnalisé en un instant !");
     assert.deepEqual(
-      getV2QuestionSteps({ combineEmailAndPhone: true }),
+      getV2QuestionSteps(),
       [
         "currentMutualTariff",
         "coveredPersons",

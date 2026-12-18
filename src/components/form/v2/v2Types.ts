@@ -58,8 +58,8 @@ export type V2StepId =
   | "professionalStatus"
   | "birthAndPostal"
   | "identity"
+  /** Email and phone, on one screen. */
   | "email"
-  | "phone"
   | "searching"
   | "eligiblePartners"
   | "phoneVerify"
@@ -73,11 +73,6 @@ export type V2FormVariantOptions = {
   /** `/mutuelle-senior` — same questions, competitor-style look (UI only). */
   leaderSkin?: boolean;
   /**
-   * `/tiktok` and `/tiktok-pierre`. Email and phone share one screen, so the
-   * question count drops by one. The OTP → precheck → consent → acquire tail stays.
-   */
-  combineEmailAndPhone?: boolean;
-  /**
    * `/tiktok-pierre` only. Drops « Êtes-vous couvert(e) par une mutuelle ? ».
    * Pair with `askCareNeedsFirst`. Vertikl still receives `currently_insured`
    * (the form defaults it to oui, because this ad speaks to people who already pay).
@@ -85,7 +80,7 @@ export type V2FormVariantOptions = {
   skipCurrentMutualTariff?: boolean;
 };
 
-/** Default `/devis` questions (progress bar) — email then phone, separate. */
+/** Default `/devis` questions — email and phone share the last screen. */
 export const V2_QUESTION_STEPS: V2StepId[] = [
   "currentMutualTariff",
   "coveredPersons",
@@ -93,7 +88,6 @@ export const V2_QUESTION_STEPS: V2StepId[] = [
   "birthAndPostal",
   "identity",
   "email",
-  "phone",
 ];
 
 /** Phone → SMS verify (mobile) → buyer precheck → partners → confirmation. */
@@ -123,8 +117,16 @@ export function getV2QuestionSteps(
     "identity",
     "email",
   );
-  if (!options.combineEmailAndPhone) steps.push("phone");
   return steps;
+}
+
+/**
+ * Steps shown in the progress bar: the questions, then the SMS code.
+ */
+export function getV2ProgressSteps(
+  options: V2FormVariantOptions = {},
+): V2StepId[] {
+  return [...getV2QuestionSteps(options), "phoneVerify"];
 }
 
 export function getV2FlowSteps(

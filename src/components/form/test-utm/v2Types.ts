@@ -58,8 +58,8 @@ export type V2StepId =
   | "professionalStatus"
   | "birthAndPostal"
   | "identity"
+  /** Email and phone, on one screen. */
   | "email"
-  | "phone"
   | "searching"
   | "eligiblePartners"
   | "phoneVerify"
@@ -74,7 +74,7 @@ export type V2FormVariantOptions = {
   leaderSkin?: boolean;
 };
 
-/** Default `/devis` questions (progress bar) — email then phone, separate. */
+/** Default `/devis` questions — email and phone share the last screen. */
 export const V2_QUESTION_STEPS: V2StepId[] = [
   "currentMutualTariff",
   "coveredPersons",
@@ -82,7 +82,6 @@ export const V2_QUESTION_STEPS: V2StepId[] = [
   "birthAndPostal",
   "identity",
   "email",
-  "phone",
 ];
 
 /** Phone → SMS verify (mobile) → buyer precheck → partners → confirmation. */
@@ -111,9 +110,17 @@ export function getV2QuestionSteps(
     "birthAndPostal",
     "identity",
     "email",
-    "phone",
   );
   return steps;
+}
+
+/**
+ * Steps shown in the progress bar: the questions, then the SMS code.
+ */
+export function getV2ProgressSteps(
+  options: V2FormVariantOptions = {},
+): V2StepId[] {
+  return [...getV2QuestionSteps(options), "phoneVerify"];
 }
 
 export function getV2FlowSteps(

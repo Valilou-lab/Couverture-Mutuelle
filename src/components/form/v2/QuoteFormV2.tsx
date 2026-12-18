@@ -52,6 +52,7 @@ import { scrollQuoteFormIntoView } from "@/components/form/scrollQuoteFormIntoVi
 import {
   ELIGIBILITY_MIN_LOADING_MS,
   getV2FlowSteps,
+  getV2ProgressSteps,
   getV2QuestionSteps,
   isV2FormFocusStep,
   type EligiblePartner,
@@ -67,8 +68,6 @@ import {
 } from "./adapters/otpClient";
 import { submitV2Lead } from "./adapters/leadClient";
 import { StepEmailPhoneV2 } from "./StepEmailPhoneV2";
-import { StepEmailV2 } from "./StepEmailV2";
-import { StepPhoneV2 } from "./StepPhoneV2";
 import {
   StepIdentityV2,
   validateV2IdentityNames,
@@ -147,7 +146,6 @@ export function QuoteFormV2({
   onStepChange,
   askAgeInsteadOfBirthDate = false,
   askCareNeedsFirst = false,
-  combineEmailAndPhone = false,
   skipCurrentMutualTariff = false,
   leaderSkin = false,
   consentVariant = "senior",
@@ -162,19 +160,21 @@ export function QuoteFormV2({
       askAgeInsteadOfBirthDate,
       askCareNeedsFirst,
       leaderSkin,
-      combineEmailAndPhone,
       skipCurrentMutualTariff,
     }),
     [
       askAgeInsteadOfBirthDate,
       askCareNeedsFirst,
-      combineEmailAndPhone,
       leaderSkin,
       skipCurrentMutualTariff,
     ],
   );
   const questionSteps = useMemo(
     () => getV2QuestionSteps(variantOptions),
+    [variantOptions],
+  );
+  const progressSteps = useMemo(
+    () => getV2ProgressSteps(variantOptions),
     [variantOptions],
   );
   const flowSteps = useMemo(
@@ -216,7 +216,8 @@ export function QuoteFormV2({
   const [resendCooldownSec, setResendCooldownSec] = useState(0);
 
   const questionStepIndex = questionSteps.indexOf(step);
-  const showProgress = questionStepIndex >= 0;
+  const progressIndex = progressSteps.indexOf(step);
+  const showProgress = progressIndex >= 0;
   const flowIndex = flowSteps.indexOf(step);
   const canGoBack =
     step !== "confirmation" &&
@@ -224,12 +225,7 @@ export function QuoteFormV2({
     !(step === "phoneVerify" && (otpVerifying || otpSending)) &&
     flowIndex > 0;
 
-  const progressCurrent = useMemo(() => {
-    if (!showProgress) return questionSteps.length;
-    return questionStepIndex + 1;
-  }, [questionStepIndex, questionSteps.length, showProgress]);
-
-  const questionNumber = showProgress ? progressCurrent : null;
+  const questionNumber = questionStepIndex >= 0 ? questionStepIndex + 1 : null;
   const formFocused = isV2FormFocusStep(step, questionNumber);
   useDevisLandingFocus(formFocused, formRootRef);
   useEffect(() => {
@@ -263,22 +259,20 @@ export function QuoteFormV2({
 
   const goBack = useCallback(() => {
     if (isAdvancing || isCheckingEligibility || otpVerifying) return;
-    const contactStep: V2StepId = combineEmailAndPhone ? "email" : "phone";
     if (step === "eligiblePartners" || step === "searching") {
       goTo(
-        requiresSmsPhoneVerification(data.phone) ? "phoneVerify" : contactStep,
+        requiresSmsPhoneVerification(data.phone) ? "phoneVerify" : "email",
       );
       return;
     }
     if (step === "phoneVerify") {
-      goTo(contactStep);
+      goTo("email");
       return;
     }
     const idx = flowSteps.indexOf(step);
     if (idx <= 0) return;
     goTo(flowSteps[idx - 1]!);
   }, [
-    combineEmailAndPhone,
     data.phone,
     flowSteps,
     goTo,
@@ -356,12 +350,6 @@ export function QuoteFormV2({
     const idx = questionSteps.indexOf("identity");
     advanceAfterDelay(questionSteps[idx + 1] ?? "email");
   }, [advanceAfterDelay, data, isAdvancing, questionSteps]);
-
-  const goNextFromEmail = useCallback(() => {
-    if (isAdvancing) return;
-    setErrors({});
-    advanceAfterDelay("phone");
-  }, [advanceAfterDelay, isAdvancing]);
 
   const eligibilityInFlightRef = useRef(false);
   const lastEligibilityTokenRef = useRef<string | null>(null);
@@ -982,36 +970,11 @@ export function QuoteFormV2({
       ) : null}
 
       {step === "email" ? (
-        combineEmailAndPhone ? (
-          <StepEmailPhoneV2
-            data={data}
-            errors={errors}
-            title={contactStepTitle}
-            notice={contactStepNotice}
-            disabled={
-              isAdvancing ||
-              isCheckingEligibility ||
-              otpSending ||
-              otpVerifying
-            }
-            onPatch={patch}
-            onNext={goNextFromPhone}
-          />
-        ) : (
-          <StepEmailV2
-            data={data}
-            errors={errors}
-            disabled={isAdvancing}
-            onPatch={patch}
-            onNext={goNextFromEmail}
-          />
-        )
-      ) : null}
-
-      {step === "phone" ? (
-        <StepPhoneV2
+        <StepEmailPhoneV2
           data={data}
           errors={errors}
+          title={contactStepTitle}
+          notice={contactStepNotice}
           disabled={
             isAdvancing ||
             isCheckingEligibility ||
@@ -1069,7 +1032,7 @@ export function QuoteFormV2({
             setOtpError(null);
             setOtpErrorCode(null);
             setOtpStatus(null);
-            goTo(combineEmailAndPhone ? "email" : "phone");
+            goTo("email");
           }}
         />
       ) : null}
@@ -1117,8 +1080,8 @@ export function QuoteFormV2({
             ) : null}
             {showProgress ? (
               <ProgressBar
-                current={progressCurrent}
-                total={questionSteps.length}
+                current={progressIndex + 1}
+                total={progressSteps.length}
                 durationLabel={progressDurationLabel}
               />
             ) : null}
