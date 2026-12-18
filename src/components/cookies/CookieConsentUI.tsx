@@ -143,9 +143,7 @@ export function CookieConsentUI() {
 
     const apply = () => {
       const desktop = window.matchMedia("(min-width: 1024px)").matches;
-      root.style.scrollPaddingBottom = desktop
-        ? "9rem"
-        : "max(14rem, 38svh)";
+      root.style.scrollPaddingBottom = desktop ? "9rem" : "max(9rem, 25svh)";
     };
     apply();
 
@@ -166,21 +164,28 @@ export function CookieConsentUI() {
           aria-labelledby="cookie-banner-title"
           aria-describedby="cookie-banner-desc"
         >
-          <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:gap-8 lg:px-10 lg:py-5">
+          <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-2 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:gap-8 lg:px-10 lg:py-5">
             <div className="min-w-0 flex-1 lg:max-w-[70%]">
               <p
                 id="cookie-banner-title"
-                className="font-sora text-base font-bold leading-snug tracking-tight text-[#3b0764] sm:text-lg"
+                className="font-sora text-sm font-bold leading-snug tracking-tight text-[#3b0764] lg:text-lg"
               >
                 Votre choix concernant les cookies
               </p>
               <p
                 id="cookie-banner-desc"
-                className="mt-1.5 text-sm leading-snug text-zinc-600 lg:mt-2 lg:max-w-3xl lg:leading-relaxed"
+                className="mt-0.5 text-[13px] leading-snug text-zinc-600 lg:mt-2 lg:text-sm lg:max-w-3xl lg:leading-relaxed"
               >
                 <span className="lg:hidden">
                   Cookies publicitaires pour mesurer nos campagnes. Aucun impact
-                  sur votre devis.
+                  sur votre devis.{" "}
+                  <button
+                    type="button"
+                    onClick={openPreferences}
+                    className="font-medium text-brand underline underline-offset-2"
+                  >
+                    Gérer mes cookies
+                  </button>
                 </span>
                 <span className="hidden lg:inline">
                   Nous utilisons des cookies publicitaires pour mesurer nos
@@ -190,25 +195,25 @@ export function CookieConsentUI() {
               </p>
             </div>
 
-            <div className="flex w-full shrink-0 flex-col gap-2.5 lg:w-[min(100%,22rem)] lg:gap-2">
+            <div className="flex w-full shrink-0 flex-row gap-2.5 lg:w-[min(100%,22rem)] lg:flex-col lg:gap-2">
               <button
                 type="button"
                 onClick={acceptAll}
-                className="min-h-12 w-full rounded-full bg-brand px-5 font-sora text-sm font-semibold text-white transition hover:bg-[#5b21b6] sm:min-h-[3.25rem] sm:text-base lg:min-h-11 lg:text-sm"
+                className="min-h-11 w-full rounded-full bg-brand px-5 font-sora text-sm font-semibold text-white transition hover:bg-[#5b21b6]"
               >
                 Tout accepter
               </button>
               <button
                 type="button"
                 onClick={refuseOptional}
-                className="min-h-12 w-full rounded-full border-2 border-brand bg-white px-5 font-sora text-sm font-semibold text-brand transition hover:bg-brand-soft sm:min-h-[3.25rem] sm:text-base lg:min-h-11 lg:text-sm"
+                className="min-h-11 w-full rounded-full border-2 border-brand bg-white px-5 font-sora text-sm font-semibold text-brand transition hover:bg-brand-soft"
               >
                 Tout refuser
               </button>
               <button
                 type="button"
                 onClick={openPreferences}
-                className="mx-auto py-1 text-sm font-medium text-brand underline underline-offset-2 transition hover:text-[#5b21b6]"
+                className="mx-auto hidden py-1 text-sm font-medium text-brand underline underline-offset-2 transition hover:text-[#5b21b6] lg:block"
               >
                 Gérer mes cookies
               </button>
