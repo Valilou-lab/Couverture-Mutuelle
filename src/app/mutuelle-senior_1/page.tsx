@@ -14,5 +14,10 @@ export const metadata: Metadata = {
 };
 
 export default function MutuelleSenior1Page() {
-  return <MutuelleSeniorLanding className="lp-mutuelle-senior" hero={mutuelleSenior1Hero} />;
+  return (
+    <MutuelleSeniorLanding
+      className="lp-mutuelle-senior lp-mutuelle-senior-1"
+      hero={mutuelleSenior1Hero}
+    />
+  );
 }
